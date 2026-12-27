@@ -27,7 +27,7 @@ This sharpens the previous bound $|E(G(A))| \le 6$ (Aharodni, Dec 13, 2026) by o
 - **Two-Tier AI Roles:** **Gemini** (LLM strategist & adversarial auditor: reduction design, hostile audit specifications, literature grounding) × **Antigravity** (agentic WSL executor: SageMath/Singular/PARI scripts, Lean 4 formalization, `#print axioms` verification, deterministic JSON & correspondence checks).
 - **Anti-Drift Literature Grounding:** Primary literature (Aharodni's Dec 13, 2026 preprints, Dujella's `open2.pdf` updated Dec 25, 2026, rStation Papers 40, 59, 61) was pinned locally with strict three-tier novelty classification (*known* / *project-internal* / *world-novel candidate with explicit cutoff caveat*).
 - **Real Defects Caught & Sealed by Adversarial Auditing:**
-  1. **Pivot-orbit completeness & non-circular Lemma 1:** Early drafts covered only 7 single-pivot orbits and used a circular existence check for Lemma 1. Auditing exposed both, leading to a non-circular $\det M = 0$ + kernel vector + Rabinowitsch $\operatorname{rank}(M) \ge 2$ proof and full coverage of **all 15/15 pivot orbits** (21 fixed-$C_4$ configurations and 27 multi-$C_4$ pairs).
+  1. **Pivot-orbit completeness & non-circular Lemma 1:** Early drafts covered only 7 single-pivot orbits and used a circular existence check for Lemma 1. Auditing exposed both, leading to a non-circular $\det M = 0$ + kernel vector + Rabinowitsch $\mathrm{rank}(M) \ge 2$ proof and full coverage of **all 15/15 pivot orbits** (21 fixed $C_4$ configurations and 27 multi $C_4$ pairs).
   2. **Four concrete defects (`D1`–`D4`) detected and sealed:**
      - `D1`: Replaced `subgraph_search_iterator` vertex-order assumptions with exhaustive $\binom{6}{4}=15$ four-edge subset enumeration and explicit frame-preserving graph isomorphisms.
      - `D2`: Corrected the missing integer normalization factor $32 = 2\cdot 4^2$ ($M_{f,z} = 32 M_f$) on `C3` (`G16_OrbB` $\to$ `26a3`), backed by an explicit coordinate morphism $(X_{26}, Y_{26})$ with Gröbner indeterminacy $= 0$.
@@ -45,18 +45,18 @@ In the canonical frame $C_4 = 3\text{-}5\text{-}4\text{-}6\text{-}3$ with pivot 
 | :-: | :---: | :--- | :--- | :-: | :--- |
 | 1 | `G05` | `G05_OrbA` | `(1,3), (2,3)` | 1 | $\sqrt{6}$ obstruction on both branches (0 EC rank; Lean 4 closed) |
 | 2 | `G05` | `G05_OrbB` | `(0,3), (1,3)` | 1 | $s = 1/(w^2-1)$ split + Hilbert-90 + symbolic $\mathbb{Q}_2$ valuation (0 EC rank) |
-| 3 | `G17` | `G17_OrbA` | `(1,3), (1,4)` | 1 | Rank-0 elliptic curve `20a1` ($N=20$, $\#E(\mathbb{Q})=6$) |
+| 3 | `G17` | `G17_OrbA` | `(1,3), (1,4)` | 1 | Rank-0 elliptic curve `20a1` ($N=20$, $|E(\mathbb{Q})|=6$) |
 | 4 | `G17` | `G17_OrbB` | `(0,3), (0,4)` | 2 | $X=-1$ (real) + $\sqrt{2}$ obstruction (0 EC rank; Lean 4 closed) |
-| 5 | `G18` | `G18_OrbA` | `(0,1), (0,2)` | 3 | Vertex collision + `24a4` ($\#4$) + `24a1` ($\#8$) |
-| 6 | `G18` | `G18_OrbB` | `(0,1), (1,2)` | 3 | Vertex collision + twin Pythagorean lifts $\to$ `44a1` ($N=44$, $\#3$) |
+| 5 | `G18` | `G18_OrbA` | `(0,1), (0,2)` | 3 | Vertex collision + `24a4` (#4) + `24a1` (#8) |
+| 6 | `G18` | `G18_OrbB` | `(0,1), (1,2)` | 3 | Vertex collision + twin Pythagorean lifts $\to$ `44a1` ($N=44$, #3) |
 | 7 | `G16` | `G16_OrbA` | `(1,3), (2,4)` | 2 | $\sqrt{2}$ + Fermat $a^4+b^4=c^2$ infinite descent (Lean 4 closed; `64a1`) |
-| 8 | `G16` | `G16_OrbB` | `(0,3), (1,4)` | 1 | `C3`: smooth quartic $Q_2 \to \mathbf{26a3}$ (deg 3, $\mathrm{rk}=0$, $\#3$, exact 9-pt preimage) |
+| 8 | `G16` | `G16_OrbB` | `(0,3), (1,4)` | 1 | `C3`: smooth quartic $Q_2 \to \mathbf{26a3}$ (deg 3, $\mathrm{rk}=0$, #3, exact 9-pt preimage) |
 | 9 | `G07` | `G07_OrbA` | `(0,3), (1,2)` | 4 | Univariate $3h+4=0$ + real + `80a1` + `17a4` + `24a4` ($\times 2$) |
 | 10 | `G07` | `G07_OrbB` | `(1,3), (0,2)` | 3 | $C_s$ QC ($p=5,7,11$) + $C_2$ QC ($p=13,17,19$) + `30a1` ($\mathbb{Q}_3/\mathbb{Q}_5$ local) |
 | 11 | `G11` | `G11_OrbA` | `(1,3), (1,2)` | 4 | Real + `80a3` + 2-descent (`24a1` / $\bmod 64$) + involution quotient `48a3` |
 | 12 | `G11` | `G11_OrbB` | `(0,3), (0,1)` | 3 | $C_s$ QC ($s_{\mathrm{G11B}} s_{\mathrm{G07}}=1$) + `30a1` ($\mathbb{Q}_3/\mathbb{Q}_5$) + $C_2$ QC |
-| 13 | `G11` | `G11_OrbC` | `(1,3), (0,1)` | 3 | $C_s$ QC ($(s,t)\mapsto(1/s,1/t)$) + `30a1` ($\mathbb{Q}_3/\mathbb{Q}_5$) + $C_2$ QC |
-| 14 | `G15` | `G15_OrbA` | `(1,3), (2,5)` | 2 | Real + 3-step Cremona contraction $\to$ `48a3` ($N=48$, $\#8$) |
+| 13 | `G11` | `G11_OrbC` | `(1,3), (0,1)` | 3 | $C_s$ QC ( $(s,t) \mapsto (1/s, 1/t)$ ) + `30a1` ($\mathbb{Q}_3/\mathbb{Q}_5$) + $C_2$ QC |
+| 14 | `G15` | `G15_OrbA` | `(1,3), (2,5)` | 2 | Real + 3-step Cremona contraction $\to$ `48a3` ($N=48$, #8) |
 | 15 | `G15` | `G15_OrbB` | `(0,3), (1,5)` | 2 | `30a1` ($\mathbb{Q}_3/\mathbb{Q}_5$) + `C4`: $(3,3)$ model on $\mathbb{P}^1\times\mathbb{P}^1 \to \mathbf{11a3}$ & $\mathbf{14a4}$ (identical 10 pts) |
 
 ---
