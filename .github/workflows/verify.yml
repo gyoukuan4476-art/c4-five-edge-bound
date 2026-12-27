@@ -11,6 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: sagemath/sagemath:10.7
+      options: --user root
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
