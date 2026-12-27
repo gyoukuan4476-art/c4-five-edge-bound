@@ -1,0 +1,1107 @@
+{
+  "theorem": "C_4 <= G(A) => |E(G(A))| <= 5",
+  "status": "PROVEN_ZERO_HOLE",
+  "graphs_total": 7,
+  "graphs_excluded": [
+    "G05",
+    "G07",
+    "G11",
+    "G15",
+    "G16",
+    "G17",
+    "G18"
+  ],
+  "orbits_total": 15,
+  "orbits_excluded": 15,
+  "cert0_fixed21_pairs": 21,
+  "cert0_multi27_pairs": 27,
+  "defects_sealed": [
+    "D1",
+    "D2",
+    "D3",
+    "D4"
+  ],
+  "foundations_lean_theorems": [
+    "RationalDiophantine.C4FiveEdge.cert0_c3_free_quartic_double_root",
+    "RationalDiophantine.C4FiveEdge.cert0_R5_quadratic_in_Y",
+    "RationalDiophantine.C4FiveEdge.lemma1_zero_sq_disc_zero",
+    "RationalDiophantine.C4FiveEdge.lemma1_L_ne_zero",
+    "RationalDiophantine.C4FiveEdge.lemma1_R5_bilinear_M",
+    "RationalDiophantine.C4FiveEdge.lemma1_det_M_factorization",
+    "RationalDiophantine.C4FiveEdge.lemma1_pivot_s_equiv",
+    "RationalDiophantine.C4FiveEdge.lemma1_pivot_kernel_vec",
+    "RationalDiophantine.C4FiveEdge.lemma1_c4_iff_F",
+    "RationalDiophantine.C4FiveEdge.lemma1_c4_forbidden_s_plus_t",
+    "RationalDiophantine.C4FiveEdge.lemma1_c4_forbidden_st_plus_1",
+    "RationalDiophantine.C4FiveEdge.lemma1_star_K3_identity",
+    "RationalDiophantine.C4FiveEdge.star_K3_zero_sq_b_inv_a",
+    "RationalDiophantine.C4FiveEdge.star_K3_a_eq_zero"
+  ],
+  "orbits": [
+    {
+      "id": "G05_OrbA",
+      "graph": "G05",
+      "edges": [
+        "(1,3)",
+        "(2,3)"
+      ],
+      "status": "EXCLUDED",
+      "components": 1,
+      "elliptic_curves": [],
+      "qc_results": null,
+      "method": "sqrt(6) obstruction on both branches (unconditional, 0 EC rank)",
+      "lean_theorems": [
+        "RationalDiophantine.C4FiveEdge.six_not_rat_sq",
+        "RationalDiophantine.C4FiveEdge.g05_pos_num6_ne_zero",
+        "RationalDiophantine.C4FiveEdge.g05_neg_num6_ne_zero",
+        "RationalDiophantine.C4FiveEdge.g05_pos_branch_prod_eq_six_sq",
+        "RationalDiophantine.C4FiveEdge.g05_neg_branch_prod_eq_six_sq",
+        "RationalDiophantine.C4FiveEdge.g05_pos_branch_no_nondegenerate",
+        "RationalDiophantine.C4FiveEdge.g05_neg_branch_no_nondegenerate"
+      ]
+    },
+    {
+      "id": "G05_OrbB",
+      "graph": "G05",
+      "edges": [
+        "(0,3)",
+        "(1,3)"
+      ],
+      "status": "EXCLUDED",
+      "components": 1,
+      "elliptic_curves": [],
+      "qc_results": null,
+      "method": "Hilbert-90 + symbolic 2-adic valuation obstruction across all r in Q_2 (unconditional, 0 EC rank)",
+      "lean_theorems": [
+        "RationalDiophantine.C4FiveEdge.g05_orbB_split_identity",
+        "RationalDiophantine.C4FiveEdge.g05_orbB_disc_identity",
+        "RationalDiophantine.C4FiveEdge.g05_orbB_hilbert90_identity",
+        "RationalDiophantine.C4FiveEdge.g05_orbB_w_param_identity",
+        "RationalDiophantine.C4FiveEdge.g05_orbB_v2_ge1_not_sq",
+        "RationalDiophantine.C4FiveEdge.g05_orbB_v2_neg1_not_sq"
+      ]
+    },
+    {
+      "id": "G17_OrbA",
+      "graph": "G17",
+      "edges": [
+        "(1,3)",
+        "(1,4)"
+      ],
+      "status": "EXCLUDED",
+      "components": 1,
+      "elliptic_curves": [
+        "20a1"
+      ],
+      "qc_results": null,
+      "method": "Elliptic curve 20a1 (rk=0, #E(Q)=6)",
+      "lean_theorems": [
+        "RationalDiophantine.C4FiveEdge.g17_orbA_birational_20a1",
+        "RationalDiophantine.C4FiveEdge.g17_orbA_torsion_degeneracy"
+      ]
+    },
+    {
+      "id": "G17_OrbB",
+      "graph": "G17",
+      "edges": [
+        "(0,3)",
+        "(0,4)"
+      ],
+      "status": "EXCLUDED",
+      "components": 2,
+      "elliptic_curves": [],
+      "qc_results": null,
+      "method": "HS#0: X=-1 (Real); HS#1: sqrt(2) obstruction (unconditional, 0 EC rank)",
+      "lean_theorems": [
+        "RationalDiophantine.C4FiveEdge.g17_orbB_HS0_real_obstruction",
+        "RationalDiophantine.C4FiveEdge.g17_orbB_HS1_identity",
+        "RationalDiophantine.C4FiveEdge.g17_orbB_HS1_no_rational_solution"
+      ]
+    },
+    {
+      "id": "G18_OrbA",
+      "graph": "G18",
+      "edges": [
+        "(0,1)",
+        "(0,2)"
+      ],
+      "status": "EXCLUDED",
+      "components": 3,
+      "elliptic_curves": [
+        "24a4",
+        "24a1"
+      ],
+      "qc_results": null,
+      "method": "Collision + 24a4 (rk=0, #tors=4) + 24a1 (rk=0, #tors=8)",
+      "lean_theorems": [
+        "RationalDiophantine.C4FiveEdge.g18_comp0_collision_identity",
+        "RationalDiophantine.C4FiveEdge.g18_orbA_C1_birational_24a4",
+        "RationalDiophantine.C4FiveEdge.g18_H2_g11_C2_birational_24a1",
+        "RationalDiophantine.C4FiveEdge.g18_H2_g11_C2_torsion_degeneracy"
+      ]
+    },
+    {
+      "id": "G18_OrbB",
+      "graph": "G18",
+      "edges": [
+        "(0,1)",
+        "(1,2)"
+      ],
+      "status": "EXCLUDED",
+      "components": 3,
+      "elliptic_curves": [
+        "44a1"
+      ],
+      "qc_results": null,
+      "method": "Collision + twin Pythagorean lifts -> 44a1 (rk=0, #tors=3)",
+      "lean_theorems": [
+        "RationalDiophantine.C4FiveEdge.g18_comp0_collision_identity",
+        "RationalDiophantine.C4FiveEdge.g18_orbB_twin_symmetry",
+        "RationalDiophantine.C4FiveEdge.g18_orbB_pyth_split_identity",
+        "RationalDiophantine.C4FiveEdge.g18_orbB_lift0_birational_44a1",
+        "RationalDiophantine.C4FiveEdge.g18_orbB_lift1_birational_44a1",
+        "RationalDiophantine.C4FiveEdge.g18_orbB_44a1_torsion_degeneracy"
+      ]
+    },
+    {
+      "id": "G16_OrbA",
+      "graph": "G16",
+      "edges": [
+        "(1,3)",
+        "(2,4)"
+      ],
+      "status": "EXCLUDED",
+      "components": 2,
+      "elliptic_curves": [
+        "64a1"
+      ],
+      "qc_results": null,
+      "method": "sqrt(2) + Fermat w^4+1=Y^2 (64a1 rk=0; unconditional descent in Lean 4)",
+      "lean_theorems": [
+        "RationalDiophantine.C4FiveEdge.g16_G2_factorization",
+        "RationalDiophantine.C4FiveEdge.g16_G2_Fm_symm",
+        "RationalDiophantine.C4FiveEdge.g16_G2_y_quad_ne_zero",
+        "RationalDiophantine.C4FiveEdge.g16_G2_r_quad_minus_ne_zero",
+        "RationalDiophantine.C4FiveEdge.g16_G2_r_quad_plus_ne_zero",
+        "RationalDiophantine.C4FiveEdge.g16_G2_one_add_sq_identity",
+        "RationalDiophantine.C4FiveEdge.g16_G2_Fp_no_rational_solution",
+        "RationalDiophantine.C4FiveEdge.g16_G2_full_no_rational_solution",
+        "RationalDiophantine.C4FiveEdge.g16_G1_Pm_symm",
+        "RationalDiophantine.C4FiveEdge.g16_G1_Q_Xt_eq_t_P_plus",
+        "RationalDiophantine.C4FiveEdge.g16_G1_disc_X",
+        "RationalDiophantine.C4FiveEdge.g16_G1_A_ne_zero",
+        "RationalDiophantine.C4FiveEdge.g16_G1_denom2_ne_zero",
+        "RationalDiophantine.C4FiveEdge.g16_G1_denom1_ne_zero",
+        "RationalDiophantine.C4FiveEdge.g16_G1_one_add_u_sq_identity",
+        "RationalDiophantine.C4FiveEdge.fermat_fourth_sum_nat",
+        "RationalDiophantine.C4FiveEdge.fermat_fourth_add_one_eq_sq",
+        "RationalDiophantine.C4FiveEdge.g16_G1_no_nondegenerate"
+      ]
+    },
+    {
+      "id": "G07_OrbA",
+      "graph": "G07",
+      "edges": [
+        "(0,3)",
+        "(1,2)"
+      ],
+      "status": "EXCLUDED",
+      "components": 4,
+      "elliptic_curves": [
+        "80a1",
+        "17a4",
+        "24a4"
+      ],
+      "qc_results": null,
+      "method": "Univar 3h+4=0 + Real + 80a1 + 17a4 + 24a4 (+/-)",
+      "lean_theorems": [
+        "RationalDiophantine.C4FiveEdge.three_not_rat_sq",
+        "RationalDiophantine.C4FiveEdge.g07_g11_comp0_real_obstruction",
+        "RationalDiophantine.C4FiveEdge.g07_univar_3h_plus_4_degeneracy",
+        "RationalDiophantine.C4FiveEdge.g07_comp1_birational_80a1",
+        "RationalDiophantine.C4FiveEdge.g07_comp1_torsion_degeneracy",
+        "RationalDiophantine.C4FiveEdge.g07_comp2_birational_17a4",
+        "RationalDiophantine.C4FiveEdge.g07_comp2_torsion_degeneracy",
+        "RationalDiophantine.C4FiveEdge.g07_comp3_actual_denoms_ne_zero",
+        "RationalDiophantine.C4FiveEdge.g07_comp3_pos_birational_24a4",
+        "RationalDiophantine.C4FiveEdge.g07_comp3_neg_birational_24a4",
+        "RationalDiophantine.C4FiveEdge.g07_comp3_torsion_degeneracy"
+      ]
+    },
+    {
+      "id": "G11_OrbA",
+      "graph": "G11",
+      "edges": [
+        "(1,3)",
+        "(1,2)"
+      ],
+      "status": "EXCLUDED",
+      "components": 4,
+      "elliptic_curves": [
+        "80a3",
+        "24a1",
+        "48a3"
+      ],
+      "qc_results": null,
+      "method": "Real + 80a3 + 2-descent 24a1/mod64 + quotient 48a3 + Groebner sings + 10 exc lines",
+      "lean_theorems": [
+        "RationalDiophantine.C4FiveEdge.g07_g11_comp0_real_obstruction",
+        "RationalDiophantine.C4FiveEdge.g11_comp1_birational_80a3",
+        "RationalDiophantine.C4FiveEdge.g11_comp1_torsion_degeneracy",
+        "RationalDiophantine.C4FiveEdge.g11_comp2_mod64_obstruction",
+        "RationalDiophantine.C4FiveEdge.g11_comp2_d2_not_square",
+        "RationalDiophantine.C4FiveEdge.g18_H2_g11_C2_birational_24a1",
+        "RationalDiophantine.C4FiveEdge.g18_H2_g11_C2_torsion_degeneracy"
+      ]
+    },
+    {
+      "id": "G15_OrbA",
+      "graph": "G15",
+      "edges": [
+        "(1,3)",
+        "(2,5)"
+      ],
+      "status": "EXCLUDED",
+      "components": 2,
+      "elliptic_curves": [
+        "48a3"
+      ],
+      "qc_results": null,
+      "method": "Real + 3-step Cremona + 48a3 (rk=0, #tors=8)",
+      "lean_theorems": [
+        "RationalDiophantine.C4FiveEdge.g15_G3_real_obstruction",
+        "RationalDiophantine.C4FiveEdge.g15_F_red_morphism_identity"
+      ]
+    },
+    {
+      "id": "G07_OrbB",
+      "graph": "G07",
+      "edges": [
+        "(1,3)",
+        "(0,2)"
+      ],
+      "status": "EXCLUDED",
+      "components": 3,
+      "elliptic_curves": [
+        "58a1",
+        "232a1",
+        "106b1",
+        "53a1",
+        "30a1"
+      ],
+      "qc_results": {
+        "C_s": {
+          "5": {
+            "prec": 26,
+            "known_recovered": "12/12",
+            "fakes_remaining": 0
+          },
+          "7": {
+            "prec": 26,
+            "known_recovered": "12/12",
+            "fakes_remaining": 0
+          },
+          "11": {
+            "prec": 26,
+            "known_recovered": "12/12",
+            "fakes_remaining": 0
+          }
+        },
+        "C2": {
+          "13": {
+            "prec": 26,
+            "known_recovered": "12/12",
+            "fakes_remaining": 0
+          },
+          "17": {
+            "prec": 26,
+            "known_recovered": "12/12",
+            "fakes_remaining": 0
+          },
+          "19": {
+            "prec": 26,
+            "known_recovered": "12/12",
+            "fakes_remaining": 0
+          }
+        }
+      },
+      "method": "ST#0: C_s Bianchi QC+MWS (p=5,7,11); ST#1: C2 Bianchi QC+MWS (p=13,17,19); ST#2: 30a1 rk=0 + Q_3/Q_5 ball-tree",
+      "lean_theorems": [
+        "RationalDiophantine.C4FiveEdge.cs_morphism_to_58a1",
+        "RationalDiophantine.C4FiveEdge.cs_morphism_to_232a1",
+        "RationalDiophantine.C4FiveEdge.cs_known_12_pts_on_curve",
+        "RationalDiophantine.C4FiveEdge.cs_s_G11B_inv_s_G07_on_58a1",
+        "RationalDiophantine.C4FiveEdge.c2_morphism_to_106b1",
+        "RationalDiophantine.C4FiveEdge.c2_morphism_to_53a1",
+        "RationalDiophantine.C4FiveEdge.c2_known_12_pts_on_curve",
+        "RationalDiophantine.C4FiveEdge.e30a1_six_torsion_pts",
+        "RationalDiophantine.C4FiveEdge.e30a1_norm_sE_identity"
+      ]
+    },
+    {
+      "id": "G11_OrbB",
+      "graph": "G11",
+      "edges": [
+        "(0,3)",
+        "(0,1)"
+      ],
+      "status": "EXCLUDED",
+      "components": 3,
+      "elliptic_curves": [
+        "58a1",
+        "232a1",
+        "30a1",
+        "106b1",
+        "53a1"
+      ],
+      "qc_results": {
+        "C_s": {
+          "5": {
+            "prec": 26,
+            "known_recovered": "12/12",
+            "fakes_remaining": 0
+          },
+          "7": {
+            "prec": 26,
+            "known_recovered": "12/12",
+            "fakes_remaining": 0
+          },
+          "11": {
+            "prec": 26,
+            "known_recovered": "12/12",
+            "fakes_remaining": 0
+          }
+        },
+        "C2": {
+          "13": {
+            "prec": 26,
+            "known_recovered": "12/12",
+            "fakes_remaining": 0
+          },
+          "17": {
+            "prec": 26,
+            "known_recovered": "12/12",
+            "fakes_remaining": 0
+          },
+          "19": {
+            "prec": 26,
+            "known_recovered": "12/12",
+            "fakes_remaining": 0
+          }
+        }
+      },
+      "method": "ST#0: C_s (s_G11B=1/s_G07) QC+MWS; ST#1: 30a1 rk=0 + Q_3/Q_5 ball-tree; ST#2: C2 QC+MWS",
+      "lean_theorems": [
+        "RationalDiophantine.C4FiveEdge.cs_morphism_to_58a1",
+        "RationalDiophantine.C4FiveEdge.cs_morphism_to_232a1",
+        "RationalDiophantine.C4FiveEdge.cs_known_12_pts_on_curve",
+        "RationalDiophantine.C4FiveEdge.cs_s_G11B_inv_s_G07_on_58a1",
+        "RationalDiophantine.C4FiveEdge.e30a1_six_torsion_pts",
+        "RationalDiophantine.C4FiveEdge.e30a1_norm_sE_identity",
+        "RationalDiophantine.C4FiveEdge.c2_morphism_to_106b1",
+        "RationalDiophantine.C4FiveEdge.c2_morphism_to_53a1",
+        "RationalDiophantine.C4FiveEdge.c2_known_12_pts_on_curve"
+      ]
+    },
+    {
+      "id": "G11_OrbC",
+      "graph": "G11",
+      "edges": [
+        "(1,3)",
+        "(0,1)"
+      ],
+      "status": "EXCLUDED",
+      "components": 3,
+      "elliptic_curves": [
+        "58a1",
+        "232a1",
+        "30a1",
+        "106b1",
+        "53a1"
+      ],
+      "qc_results": {
+        "C_s": {
+          "5": {
+            "prec": 26,
+            "known_recovered": "12/12",
+            "fakes_remaining": 0
+          },
+          "7": {
+            "prec": 26,
+            "known_recovered": "12/12",
+            "fakes_remaining": 0
+          },
+          "11": {
+            "prec": 26,
+            "known_recovered": "12/12",
+            "fakes_remaining": 0
+          }
+        },
+        "C2": {
+          "13": {
+            "prec": 26,
+            "known_recovered": "12/12",
+            "fakes_remaining": 0
+          },
+          "17": {
+            "prec": 26,
+            "known_recovered": "12/12",
+            "fakes_remaining": 0
+          },
+          "19": {
+            "prec": 26,
+            "known_recovered": "12/12",
+            "fakes_remaining": 0
+          }
+        }
+      },
+      "method": "ST#0: C_s (s->1/s) QC+MWS; ST#1: 30a1 rk=0 + Q_3/Q_5 ball-tree; ST#2: C2 (s->1/s) QC+MWS",
+      "lean_theorems": [
+        "RationalDiophantine.C4FiveEdge.cs_morphism_to_58a1",
+        "RationalDiophantine.C4FiveEdge.cs_morphism_to_232a1",
+        "RationalDiophantine.C4FiveEdge.cs_known_12_pts_on_curve",
+        "RationalDiophantine.C4FiveEdge.cs_s_G11B_inv_s_G07_on_58a1",
+        "RationalDiophantine.C4FiveEdge.e30a1_six_torsion_pts",
+        "RationalDiophantine.C4FiveEdge.e30a1_norm_sE_identity",
+        "RationalDiophantine.C4FiveEdge.c2_morphism_to_106b1",
+        "RationalDiophantine.C4FiveEdge.c2_morphism_to_53a1",
+        "RationalDiophantine.C4FiveEdge.c2_known_12_pts_on_curve"
+      ]
+    },
+    {
+      "id": "G16_OrbB",
+      "graph": "G16",
+      "edges": [
+        "(0,3)",
+        "(1,4)"
+      ],
+      "status": "EXCLUDED",
+      "components": 1,
+      "elliptic_curves": [
+        "26a3"
+      ],
+      "qc_results": null,
+      "method": "C3: s=1/(w^2-1) twin -> Q2 -> 26a3 (rk=0, #tors=3, D2 sealed M_{f,z}=32*M_f), exact 9-pt Groebner preimage",
+      "lean_theorems": [
+        "RationalDiophantine.C4FiveEdge.c3_Q2_morphism_to_26a3",
+        "RationalDiophantine.C4FiveEdge.c3_Q2_26a3_poles_3_pts",
+        "RationalDiophantine.C4FiveEdge.c3_Q2_26a3_torsion_zero_6_pts",
+        "RationalDiophantine.C4FiveEdge.c3_Q2_26a3_torsion_preimage_9_pts"
+      ]
+    },
+    {
+      "id": "G15_OrbB",
+      "graph": "G15",
+      "edges": [
+        "(0,3)",
+        "(1,5)"
+      ],
+      "status": "EXCLUDED",
+      "components": 2,
+      "elliptic_curves": [
+        "30a1",
+        "11a3",
+        "14a4"
+      ],
+      "qc_results": null,
+      "method": "ST#0: 30a1 rk=0 + Q_3/Q_5 ball-tree; ST#1: C4 F_{3,3} -> 11a3 (#5) & 14a4 (#6) 0-bp quotients -> identical 10 pts",
+      "lean_theorems": [
+        "RationalDiophantine.C4FiveEdge.e30a1_six_torsion_pts",
+        "RationalDiophantine.C4FiveEdge.e30a1_norm_sE_identity",
+        "RationalDiophantine.C4FiveEdge.c4_sigma2_invol_and_preserves_F33",
+        "RationalDiophantine.C4FiveEdge.c4_sigma3_invol_and_preserves_F33",
+        "RationalDiophantine.C4FiveEdge.c4_quotient_morphism_to_11a3",
+        "RationalDiophantine.C4FiveEdge.c4_quotient_morphism_to_14a4",
+        "RationalDiophantine.C4FiveEdge.c4_ten_known_pts_on_F33_and_torsion"
+      ]
+    }
+  ],
+  "elliptic_curves_rank0_certified": [
+    {
+      "tag": "G17_OrbA",
+      "conductor": 20,
+      "cremona_label": "20a1",
+      "a_invariants_min": [
+        0,
+        1,
+        0,
+        4,
+        4
+      ],
+      "rank_mwrank": 0,
+      "rank_bounds": [
+        0,
+        0
+      ],
+      "torsion_order": 6,
+      "torsion_invariants": [
+        6
+      ]
+    },
+    {
+      "tag": "G18_OrbA_C1",
+      "conductor": 24,
+      "cremona_label": "24a4",
+      "a_invariants_min": [
+        0,
+        -1,
+        0,
+        1,
+        0
+      ],
+      "rank_mwrank": 0,
+      "rank_bounds": [
+        0,
+        0
+      ],
+      "torsion_order": 4,
+      "torsion_invariants": [
+        4
+      ]
+    },
+    {
+      "tag": "G18_OrbA_H2",
+      "conductor": 24,
+      "cremona_label": "24a1",
+      "a_invariants_min": [
+        0,
+        -1,
+        0,
+        -4,
+        4
+      ],
+      "rank_mwrank": 0,
+      "rank_bounds": [
+        0,
+        0
+      ],
+      "torsion_order": 8,
+      "torsion_invariants": [
+        2,
+        4
+      ]
+    },
+    {
+      "tag": "G18_OrbB_44a1",
+      "conductor": 44,
+      "cremona_label": "44a1",
+      "a_invariants_min": [
+        0,
+        1,
+        0,
+        3,
+        -1
+      ],
+      "rank_mwrank": 0,
+      "rank_bounds": [
+        0,
+        0
+      ],
+      "torsion_order": 3,
+      "torsion_invariants": [
+        3
+      ]
+    },
+    {
+      "tag": "G16_OrbA_Fermat",
+      "conductor": 64,
+      "cremona_label": "64a1",
+      "a_invariants_min": [
+        0,
+        0,
+        0,
+        -4,
+        0
+      ],
+      "rank_mwrank": 0,
+      "rank_bounds": [
+        0,
+        0
+      ],
+      "torsion_order": 4,
+      "torsion_invariants": [
+        2,
+        2
+      ]
+    },
+    {
+      "tag": "G07_OrbA_C1",
+      "conductor": 80,
+      "cremona_label": "80a1",
+      "a_invariants_min": [
+        0,
+        0,
+        0,
+        -7,
+        6
+      ],
+      "rank_mwrank": 0,
+      "rank_bounds": [
+        0,
+        0
+      ],
+      "torsion_order": 4,
+      "torsion_invariants": [
+        2,
+        2
+      ]
+    },
+    {
+      "tag": "G07_OrbA_C2",
+      "conductor": 17,
+      "cremona_label": "17a4",
+      "a_invariants_min": [
+        1,
+        -1,
+        1,
+        -1,
+        0
+      ],
+      "rank_mwrank": 0,
+      "rank_bounds": [
+        0,
+        0
+      ],
+      "torsion_order": 4,
+      "torsion_invariants": [
+        4
+      ]
+    },
+    {
+      "tag": "G07_OrbA_C3_+",
+      "conductor": 24,
+      "cremona_label": "24a4",
+      "a_invariants_min": [
+        0,
+        -1,
+        0,
+        1,
+        0
+      ],
+      "rank_mwrank": 0,
+      "rank_bounds": [
+        0,
+        0
+      ],
+      "torsion_order": 4,
+      "torsion_invariants": [
+        4
+      ]
+    },
+    {
+      "tag": "G07_OrbA_C3_-",
+      "conductor": 24,
+      "cremona_label": "24a4",
+      "a_invariants_min": [
+        0,
+        -1,
+        0,
+        1,
+        0
+      ],
+      "rank_mwrank": 0,
+      "rank_bounds": [
+        0,
+        0
+      ],
+      "torsion_order": 4,
+      "torsion_invariants": [
+        4
+      ]
+    },
+    {
+      "tag": "G11_OrbA_C1",
+      "conductor": 80,
+      "cremona_label": "80a3",
+      "a_invariants_min": [
+        0,
+        0,
+        0,
+        -107,
+        426
+      ],
+      "rank_mwrank": 0,
+      "rank_bounds": [
+        0,
+        0
+      ],
+      "torsion_order": 4,
+      "torsion_invariants": [
+        4
+      ]
+    },
+    {
+      "tag": "G11_OrbA_C2_d1",
+      "conductor": 24,
+      "cremona_label": "24a1",
+      "a_invariants_min": [
+        0,
+        -1,
+        0,
+        -4,
+        4
+      ],
+      "rank_mwrank": 0,
+      "rank_bounds": [
+        0,
+        0
+      ],
+      "torsion_order": 8,
+      "torsion_invariants": [
+        2,
+        4
+      ]
+    },
+    {
+      "tag": "G11_OrbA_C3",
+      "conductor": 48,
+      "cremona_label": "48a3",
+      "a_invariants_min": [
+        0,
+        1,
+        0,
+        -24,
+        36
+      ],
+      "rank_mwrank": 0,
+      "rank_bounds": [
+        0,
+        0
+      ],
+      "torsion_order": 8,
+      "torsion_invariants": [
+        2,
+        4
+      ]
+    },
+    {
+      "tag": "G15_OrbA_F_red",
+      "conductor": 48,
+      "cremona_label": "48a3",
+      "a_invariants_min": [
+        0,
+        1,
+        0,
+        -24,
+        36
+      ],
+      "rank_mwrank": 0,
+      "rank_bounds": [
+        0,
+        0
+      ],
+      "torsion_order": 8,
+      "torsion_invariants": [
+        2,
+        4
+      ]
+    },
+    {
+      "tag": "Four_5_8_g1_30a1",
+      "conductor": 30,
+      "cremona_label": "30a1",
+      "a_invariants_min": [
+        1,
+        0,
+        1,
+        1,
+        2
+      ],
+      "rank_mwrank": 0,
+      "rank_bounds": [
+        0,
+        0
+      ],
+      "torsion_order": 6,
+      "torsion_invariants": [
+        6
+      ]
+    },
+    {
+      "tag": "G16_OrbB_C3_26a3",
+      "conductor": 26,
+      "cremona_label": "26a3",
+      "a_invariants_min": [
+        1,
+        0,
+        1,
+        0,
+        0
+      ],
+      "rank_mwrank": 0,
+      "rank_bounds": [
+        0,
+        0
+      ],
+      "torsion_order": 3,
+      "torsion_invariants": [
+        3
+      ]
+    },
+    {
+      "tag": "G15_OrbB_C4_11a3",
+      "conductor": 11,
+      "cremona_label": "11a3",
+      "a_invariants_min": [
+        0,
+        -1,
+        1,
+        0,
+        0
+      ],
+      "rank_mwrank": 0,
+      "rank_bounds": [
+        0,
+        0
+      ],
+      "torsion_order": 5,
+      "torsion_invariants": [
+        5
+      ]
+    },
+    {
+      "tag": "G15_OrbB_C4_14a4",
+      "conductor": 14,
+      "cremona_label": "14a4",
+      "a_invariants_min": [
+        1,
+        0,
+        1,
+        -1,
+        0
+      ],
+      "rank_mwrank": 0,
+      "rank_bounds": [
+        0,
+        0
+      ],
+      "torsion_order": 6,
+      "torsion_invariants": [
+        6
+      ]
+    }
+  ],
+  "distinct_rank0_labels": [
+    "11a3",
+    "14a4",
+    "17a4",
+    "20a1",
+    "24a1",
+    "24a4",
+    "26a3",
+    "30a1",
+    "44a1",
+    "48a3",
+    "64a1",
+    "80a1",
+    "80a3"
+  ],
+  "bianchi_qc_mws": {
+    "C2": {
+      "curve": "C2",
+      "coeffs_0246": [
+        16,
+        -24,
+        17,
+        1
+      ],
+      "E1": "106b1",
+      "E2": "53a1",
+      "saturation_indices": [
+        1,
+        1
+      ],
+      "W_by_q": {
+        "2": [
+          "0",
+          "1/2"
+        ],
+        "53": [
+          "0"
+        ]
+      },
+      "primes": {
+        "13": {
+          "prec": 26,
+          "known_recovered": "12/12",
+          "fakes_remaining": 0
+        },
+        "17": {
+          "prec": 26,
+          "known_recovered": "12/12",
+          "fakes_remaining": 0
+        },
+        "19": {
+          "prec": 26,
+          "known_recovered": "12/12",
+          "fakes_remaining": 0
+        }
+      }
+    },
+    "C_s": {
+      "curve": "C_s",
+      "coeffs_0246": [
+        1,
+        2,
+        9,
+        4
+      ],
+      "E1": "58a1",
+      "E2": "232a1",
+      "saturation_indices": [
+        1,
+        1
+      ],
+      "W_by_q": {
+        "2": [
+          "0",
+          "1/2"
+        ],
+        "29": [
+          "0"
+        ]
+      },
+      "primes": {
+        "5": {
+          "prec": 26,
+          "known_recovered": "12/12",
+          "fakes_remaining": 0
+        },
+        "7": {
+          "prec": 26,
+          "known_recovered": "12/12",
+          "fakes_remaining": 0
+        },
+        "11": {
+          "prec": 26,
+          "known_recovered": "12/12",
+          "fakes_remaining": 0
+        }
+      }
+    },
+    "selftests": {
+      "C2_p13_hide_pm_2_3": {
+        "hidden_survived": "4/4",
+        "fakes_remaining": 0
+      },
+      "Cs_p7_hide_pm_4_7": {
+        "hidden_survived": "4/4",
+        "fakes_remaining": 0
+      },
+      "EXT_92b1x184b1_p7_hide_pm_2": {
+        "hidden_survived": "4/4",
+        "fakes_remaining": 0
+      }
+    }
+  },
+  "e30a1_local_obstructions": {
+    "Q_3": "PROVEN_EMPTY_ALL_Q3 (unresolved_balls=0)",
+    "Q_5": "PROVEN_EMPTY_ALL_Q5 (unresolved_balls=0)"
+  },
+  "c3_26a3_summary": {
+    "target": "26a3",
+    "poles": 3,
+    "indeterminacy": 0,
+    "torsion_preimage_count": 9,
+    "affine_sings_checked": 2,
+    "proj_infinity_checked": 3
+  },
+  "c4_11a3_14a4_summary": {
+    "quotients": [
+      "11a3",
+      "14a4"
+    ],
+    "basepoints": 0,
+    "exact_Q_points_count": 10,
+    "cross_check_identical": true
+  },
+  "univar_factor_audit": [
+    {
+      "source": "ef_25",
+      "non_forbidden_univar": [],
+      "status": "PASS_ZERO"
+    },
+    {
+      "source": "ef_15",
+      "non_forbidden_univar": [],
+      "status": "PASS_ZERO"
+    },
+    {
+      "source": "G05_OrbA Res_h",
+      "non_forbidden_univar": [],
+      "status": "PASS_ZERO"
+    },
+    {
+      "source": "G05_OrbB Res_h",
+      "non_forbidden_univar": [],
+      "status": "PASS_ZERO"
+    },
+    {
+      "source": "G17_OrbA Res_h",
+      "non_forbidden_univar": [],
+      "status": "PASS_ZERO"
+    },
+    {
+      "source": "G17_OrbB Res_t",
+      "non_forbidden_univar": [],
+      "status": "PASS_ZERO"
+    },
+    {
+      "source": "G18_OrbA Res_h",
+      "non_forbidden_univar": [],
+      "status": "PASS_ZERO"
+    },
+    {
+      "source": "G18_OrbB Res_h",
+      "non_forbidden_univar": [],
+      "status": "PASS_ZERO"
+    },
+    {
+      "source": "G16_OrbA Res_t",
+      "non_forbidden_univar": [],
+      "status": "PASS_ZERO"
+    },
+    {
+      "source": "G07_OrbA Res_t",
+      "non_forbidden_univar": [
+        "3*h + 4"
+      ],
+      "status": "PASS_EXCLUDED_INDIVIDUALLY"
+    },
+    {
+      "source": "G11_OrbA Res_t",
+      "non_forbidden_univar": [],
+      "status": "PASS_ZERO"
+    },
+    {
+      "source": "G15_OrbA Res_t",
+      "non_forbidden_univar": [],
+      "status": "PASS_ZERO"
+    },
+    {
+      "source": "G07_OrbB Res_h",
+      "non_forbidden_univar": [],
+      "status": "PASS_ZERO"
+    },
+    {
+      "source": "G11_OrbB Res_h",
+      "non_forbidden_univar": [],
+      "status": "PASS_ZERO"
+    },
+    {
+      "source": "G11_OrbC Res_h",
+      "non_forbidden_univar": [],
+      "status": "PASS_ZERO"
+    },
+    {
+      "source": "G16_OrbB Res_h",
+      "non_forbidden_univar": [],
+      "status": "PASS_ZERO"
+    },
+    {
+      "source": "G15_OrbB Res_h",
+      "non_forbidden_univar": [],
+      "status": "PASS_ZERO"
+    }
+  ]
+}

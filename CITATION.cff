@@ -1,0 +1,35 @@
+cff-version: 1.2.0
+message: "If you use this companion verification note, SageMath certificate, or Lean 4 formalization, please cite it as below."
+type: software
+title: "An AI-Assisted, Machine-Verified Five-Edge Bound for Four-Cycles in Rational Diophantine Septuples"
+version: "1.0.0"
+date-released: "2026-12-26"
+url: "https://github.com/gyoukuan4476-art"
+authors:
+  - family-names: "Hirose"
+    given-names: "Yoshihiro"
+    affiliation: "Independent"
+license: MIT
+keywords:
+  - rational Diophantine septuples
+  - regular Diophantine quintuples
+  - elliptic curves
+  - Cremona transformations
+  - quadratic Chabauty
+  - Mordell-Weil sieve
+  - SageMath
+  - Lean 4
+  - AI-assisted mathematics
+  - formal verification
+abstract: >-
+  AI-assisted mathematical discovery, adversarial zero-hole auditing, and
+  machine-verified complete proof package (produced via a two-tier Gemini
+  strategist/auditor and Antigravity executor workflow with local literature
+  grounding), comprising a technical verification companion note (not a
+  traditional hand-derived paper), a single-command SageMath 10.7 certificate
+  covering all 7 graphs and all 15 pivot orbits (including Bianchi quadratic
+  Chabauty and Mordell-Weil sieve with D1-D4 adversarial fixes and embedded
+  false-negative self-tests), a 94-theorem Lean 4.14.0 formalization depending
+  only on standard axioms, and a 3-way mechanical correspondence verifier
+  establishing that if the regular quintuple complement graph G(A) of a
+  rational Diophantine septuple A contains a 4-cycle C_4, then |E(G(A))| <= 5.

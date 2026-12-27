@@ -1,0 +1,727 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumerate}
+\usepackage[margin=0.92in]{geometry}
+\emergencystretch=3em
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\DeclareRobustCommand{\_}{\textunderscore\allowbreak}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\newtheorem{remark}[lemma]{Remark}
+
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\FF}{\mathbb{F}}
+\newcommand{\Qsq}{\QQ^{\mathrm{sq}}}
+\newcommand{\Res}{\operatorname{Res}}
+\newcommand{\disc}{\operatorname{disc}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\rk}{\operatorname{rk}}
+
+\title[AI-Assisted, Machine-Verified Five-Edge Bound for $C_4$]{%
+  An AI-Assisted, Machine-Verified Five-Edge Bound for Four-Cycles in Rational Diophantine Septuples\\[0.35em]
+  \normalsize\mdseries Technical Verification Note and Companion Guide to the SageMath~10.7 / Lean~4.14.0 Artifacts}
+
+\author{Yoshihiro Hirose}
+\address{Independent}
+\urladdr{https://github.com/gyoukuan4476-art}
+\date{December 26, 2026}
+
+\subjclass[2020]{Primary 11D09; Secondary 11G05, 11G30, 11Y50, 05C35, 68V20}
+\keywords{Rational Diophantine septuples, regular Diophantine quintuples, elliptic curves, Cremona transformations, quadratic Chabauty, Mordell--Weil sieve, Lean 4 formal verification, AI-assisted mathematics}
+
+\begin{document}
+
+\begin{abstract}
+This technical verification note is a companion guide to a self-contained, machine-verified release package (\texttt{SageMath~10.7} and \texttt{Lean~4.14.0}) produced through an explicitly disclosed AI-assisted discovery, adversarial auditing, and formalization workflow. Rather than serving as a traditional hand-derived pure mathematics paper, it documents the mathematical definitions, proof architecture, adversarial defect-sealing history, and trust boundary of the accompanying executable certificates, where the warranty of correctness resides.
+
+Let $A = \{a_0, a_1, \dots, a_6\} \subset \QQ^\times$ be a rational Diophantine septuple, where arbitrary signs and zero squares ($a_i a_j + 1 = 0$) are permitted, and let $G(A)$ denote its regular quintuple complement graph: the simple graph on $A$ with an edge $pq$ whenever $A \setminus \{p,q\}$ is a regular Diophantine quintuple. Recently, Aharodni established that $C_4 \subseteq G(A) \implies |E(G(A))| \le 6$. The companion certificates sharpen this bound by one edge and establish unconditionally (relative to the trust boundary documented in Section~\ref{sec:verification}) that
+\[
+  C_4 \subseteq G(A) \implies |E(G(A))| \le 5,
+\]
+yielding an exact classification of at most three surviving $C_4$-containing graphs up to isomorphism: $C_4 \cup 3K_1$, $(C_4 + \text{leaf}) \cup 2K_1$, and $C_4 \cup K_2 \cup K_1$.
+
+Crucially, the verified proof covers \emph{all seven} $7$-vertex, $6$-edge, $C_3$-free, $C_4$-containing isomorphism classes (\texttt{G05}, \texttt{G07}, \texttt{G11}, \texttt{G15}, \texttt{G16}, \texttt{G17}, \texttt{G18}) across \emph{all fifteen} distinct $(C_4, \text{pivot})$ orbits (accounting for all $21$ fixed-$C_4$ pivot configurations and all $27$ multi-$C_4$ pairs). Four of the $15$ orbits (both orbits of the full graph \texttt{G05}, together with \texttt{G17\_OrbB} and \texttt{G16\_OrbA}) are excluded purely elementarily or $2$-adically with zero elliptic-curve rank assumptions, and the four $(5,8)$ genus-$1$ components additionally admit an independent rank-free $\QQ_3/\QQ_5$ local obstruction. The remaining components are resolved via birational reductions, Cremona contractions, explicit higher-genus quotients ($Q_2 \to \mathbf{26a3}$ for \texttt{G16\_OrbB}; a minimal $(3,3)$ model on $\PP^1\times\PP^1$ with $V_4$-quotients to $\mathbf{11a3}$ and $\mathbf{14a4}$ for \texttt{G15\_OrbB}), and Bianchi's bielliptic genus-$2$ quadratic Chabauty method combined with the Mordell--Weil sieve on two shared curves ($C_2$ over $\mathbf{106b1}\times\mathbf{53a1}$ and $C_s$ over $\mathbf{58a1}\times\mathbf{232a1}$), verified across three independent primes each with $12/12$ known points recovered, $0$ surviving fakes, and embedded false-negative benchmarks. All claims are mechanically tied together by a single-command \texttt{SageMath~10.7} certificate ($\approx 251\text{ s}$), a $94$-theorem \texttt{Lean~4.14.0} formalization (\texttt{0} errors, \texttt{0} warnings, standard axioms only), and a $3$-way correspondence verifier.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+A \emph{rational Diophantine $m$-tuple} is a set $A = \{a_1, \dots, a_m\} \subset \QQ^\times$ of $m$ pairwise distinct nonzero rational numbers such that $a_i a_j + 1 \in \Qsq := \{r^2 : r \in \QQ\}$ for all $1 \le i < j \le m$. Following the modern literature on signed rational tuples, arbitrary signs are allowed for the elements $a_i$ and \emph{zero squares} ($a_i a_j + 1 = 0$, i.e., $a_j = -1/a_i$) are permitted. While Diophantus of Alexandria~\cite{Diophantus} already found the rational quadruple $\{1/16, 33/16, 17/4, 105/16\}$ and infinitely many rational Diophantine sextuples are known (see Gibbs~\cite{Gibbs1999,Gibbs2016} and Dujella~\cite{Dujella2024Book,DujellaOpen}), it remains a major open problem whether any rational Diophantine septuple exists~\cite[Problem~3.2]{DujellaOpen}.
+
+A central structural invariant of a rational Diophantine $m$-tuple is its configuration of \emph{regular} subsets. A rational Diophantine quintuple $\{a,b,c,d,e\}$ is called \emph{regular} if it satisfies the symmetric quartic relation
+\begin{equation}\label{eq:R5}
+  R_5(a,b,c,d,e) := (e_1 - e_5)^2 - 4(1 + e_2 + e_4) = 0,
+\end{equation}
+where $e_k$ denotes the $k$-th elementary symmetric polynomial in $a,b,c,d,e$. For a rational Diophantine septuple $A = \{a_0, \dots, a_6\}$, its \emph{regular quintuple complement graph} $G(A)$ is the simple graph on vertex set $A$ in which an edge $pq \in E(G(A))$ joins $p,q \in A$ if and only if the $5$-element complement $A \setminus \{p,q\}$ is a regular quintuple. Thus $|E(G(A))| = r_5(A)$ counts the regular quintuples contained in $A$.
+
+Substantial progress has recently been made in bounding $r_5(A)$ for any rational Diophantine septuple $A$:
+\begin{itemize}
+  \item In~\cite{rStation40}, it was shown that $G(A)$ is always triangle-free ($C_3$-free), and vertices of degree $\ge 3$ or $4$-cycles impose rigid torsion conditions on the associated elliptic curves.
+  \item In~\cite{rStation59}, all $6$-edge subgraphs of $G(A)$ containing a vertex of degree~$4$ (including \texttt{G05}) were excluded unconditionally, and in~\cite{rStation61} the $K_{2,3}$ obstruction (excluding \texttt{G17} $= K_{2,3} \cup 2K_1$) was established alongside a conditional seven-edge bound.
+  \item In a trilogy of December~2026 preprints~\cite{AharodniFourCycles,AharodniRegQuints,AharodniHeptagon}, Aharodni established unconditionally that $r_5(A) \le 6$ for every rational Diophantine septuple $A$: \cite{AharodniFourCycles} proves $C_4 \subseteq G(A) \implies |E(G(A))| \le 6$, \cite{AharodniRegQuints} excludes four spanning extensions of $C_5$ and the pendant-leaf extension of $C_6$ (combining with~\cite{AharodniFourCycles} to show $|E(G(A))| \le 7$ with equality if and only if $G(A) \simeq C_7$), and \cite{AharodniHeptagon} rules out the $7$-cycle $C_7$ via a $3$-adic valuation obstruction.
+\end{itemize}
+
+This companion note documents an AI-assisted, adversarially audited, and machine-verified sharpening of the four-cycle bound of~\cite{AharodniFourCycles} by one edge.
+
+\begin{theorem}[Five-Edge Bound for Four-Cycles]\label{thm:main}
+Let $A \subset \QQ^\times$ be any rational Diophantine septuple (with arbitrary signs and zero squares permitted), and let $G(A)$ be its regular quintuple complement graph. If $G(A)$ contains a $4$-cycle $C_4$ as a subgraph, then
+\[
+  |E(G(A))| \le 5.
+\]
+\end{theorem}
+
+Because $G(A)$ is a $7$-vertex, $C_3$-free graph, excluding all $6$-edge $C_4$-containing subgraphs immediately yields an exact classification of the surviving $C_4$-containing candidates.
+
+\begin{corollary}[Exact Classification of Surviving $C_4$-Containing Graphs]\label{cor:classification}
+If $A \subset \QQ^\times$ is a rational Diophantine septuple with $C_4 \subseteq G(A)$, then $G(A)$ is isomorphic to one of at most three graphs:
+\[
+  C_4 \cup 3K_1 \quad (4\text{ edges}), \qquad
+  (C_4 + \text{\emph{leaf}}) \cup 2K_1 \quad (5\text{ edges}), \qquad
+  C_4 \cup K_2 \cup K_1 \quad (5\text{ edges}).
+\]
+\end{corollary}
+
+\begin{proof}
+Let $H$ be a $7$-vertex, $C_3$-free graph containing $C_4$ with $|E(H)| \le 5$. If $|E(H)| = 4$, then $H \cong C_4 \cup 3K_1$. If $|E(H)| = 5$, the fifth edge cannot be a chord of $C_4$ (which would create a triangle $C_3$), so it either joins a vertex of $C_4$ to one of the three outside vertices, giving $(C_4 + \text{leaf}) \cup 2K_1$, or joins two of the three outside vertices, giving $C_4 \cup K_2 \cup K_1$.
+\end{proof}
+
+The companion verification package is \emph{entirely self-contained}: it requires no external case citations for $C_3$-freeness, the $(h,s,t,z)$ parameterization, the star equation $K_3 = 0$, or the earlier exclusions of \texttt{G05}~\cite{rStation59} and \texttt{G17}~\cite{rStation59,rStation61}. Every symbolic derivation, orbit reduction, rank certification, quadratic Chabauty computation, and Lean~4 theorem is bundled in the release files listed in Section~\ref{sec:verification}.
+
+\subsection{Authorship, AI Disclosure, and Scope}\label{sec:disclosure}
+
+This document is \emph{not} a traditional human-authored pure mathematics paper in which the prose itself serves as the primary warrant of correctness. It is a \textbf{Technical Verification Note and Companion Guide} explaining the mathematical structure, audit history, and trust boundary of an AI-assisted discovery and formalization package whose mathematical validity rests on its executable artifacts:
+\begin{itemize}
+  \item \textbf{SageMath certificates:} \texttt{cert/c4\_five\_edge\_cert.sage}, \texttt{cert/orbits\_11\_to\_15.sage}, \texttt{cert/bianchi\_qc\_mws.sage}, \texttt{cert/expected\_cert\_summary.json}, and \texttt{cert/check\_correspondence.py};
+  \item \textbf{Lean~4 modules:} \texttt{lean/StrongK3\_Theorems.lean}, \texttt{lean/C4\_FiveEdge\_Theorems.lean}, and \texttt{lean/VerifyAxioms.lean}.
+\end{itemize}
+
+Responsibilities in this project were explicitly partitioned across a human director and a two-tier AI agent workflow:
+\begin{itemize}
+  \item \textbf{Human role (Project Director / Verification Orchestrator):} Selected the open problem and target bound, refused to accept unverified AI prose, mandated iterative adversarial audits and independent checks, and operated the WSL execution environment running \texttt{SageMath~10.7} and \texttt{Lean~4.14.0}. The human director did \emph{not} hand-derive the individual algebraic-geometric, $p$-adic, or elliptic-curve proof steps; accordingly, the guarantee of mathematical correctness is placed on the machine-checked artifacts rather than on human hand-verification of this prose.
+  \item \textbf{Gemini (LLM Strategist \& Adversarial Auditor):} A large language model acting as mathematical strategist and adversarial referee: formulated reduction routes, authored hostile audit specifications targeting hidden gaps (missing pivot orbits, boundary degeneracies, precision loss, false-negative risks), and cross-checked candidate claims against external literature.
+  \item \textbf{Antigravity (Agentic Executor):} An agentic coding and execution environment operating \texttt{SageMath~10.7}, \texttt{Singular~4.4.1}, \texttt{PARI/GP~2.17.4}, and \texttt{Lean~4.14.0} inside WSL: implemented the symbolic eliminations, Gr\"obner-basis audits, Cremona reductions, quadratic Chabauty and Mordell--Weil sieve computations, and Lean~4 formalizations, and produced deterministic JSON summaries and automated correspondence checks.
+\end{itemize}
+
+\section{AI Discovery, Anti-Drift Grounding, and Adversarial Zero-Hole Audit}\label{sec:workflow}
+
+\subsection{Local literature grounding against context drift}
+
+Over an extended AI-assisted research campaign, LLM workflows are susceptible to \emph{context drift}: misidentifying previously published results as new discoveries, or subtly deviating from standard conventions (for instance, inadvertently dropping negative signs or zero squares $a_i a_j + 1 = 0$). To control drift, primary public literature---specifically Aharodni's December~13, 2026 preprints~\cite{AharodniFourCycles,AharodniRegQuints,AharodniHeptagon}, Dujella's open-problem list~\cite{DujellaOpen} (December~25, 2026 edition), and rStation Papers~40, 59, and~61~\cite{rStation40,rStation59,rStation61}---was stored locally and pinned as a fixed reference baseline. Every claim was classified strictly into one of three tiers:
+\begin{enumerate}
+  \item \emph{Known:} already established in verified primary literature (e.g., $C_3$-freeness~\cite{rStation40}, \texttt{G05}~\cite{rStation59}, \texttt{G17}~\cite{rStation59,rStation61}, Cremona's elliptic curve tables~\cite{CremonaMwrank}, Silverman's local height algorithm~\cite{Silverman1988}, and Bianchi's bielliptic quadratic Chabauty method~\cite{Bianchi2020}).
+  \item \emph{Project-internal:} newly constructed within this workflow relative to earlier iterations, without claiming priority over uninspected external work.
+  \item \emph{World-novel candidate (with explicit caveat):} not matched in the locally pinned primary sources as of December~25, 2026 (applied conservatively to the complete five-edge bound of Theorem~\ref{thm:main} and the individual full-orbit exclusions of \texttt{G18}, \texttt{G16}, \texttt{G07}, \texttt{G11}, and \texttt{G15}), explicitly reserving the possibility of external preprints or private results posted after the literature cutoff date.
+\end{enumerate}
+
+\subsection{Adversarial zero-hole audit: real defects detected and sealed}
+
+A central lesson of this project is that first-draft AI proof scripts \emph{cannot} be trusted at face value, even when they exit with code~$0$. Treating every draft as hostile and running structured adversarial audits uncovered genuinely substantive mathematical and computational defects, all of which were documented and permanently sealed in the final release artifacts:
+
+\begin{enumerate}
+  \item \textbf{Missing pivot orbits and circular existence proof in Lemma~\ref{lem:hstz}:}
+  The earliest complete draft of Theorem~\ref{thm:main} analyzed only \emph{one} choice of pivot vertex per graph ($7$ orbits in total) and justified the $(h,s,t,z)$ parameterization via a circular inverse-formula check. Adversarial auditing flagged both gaps as fatal: because the outside triple $\{x_0, x_1, x_2\}$ is not symmetric under the pivot condition, an arbitrary septuple containing $G$ can land in \emph{any} of the distinct $(C_4, \text{pivot})$ orbits under $\Aut(G)$---there are \textbf{15 distinct orbits} across the $7$ graphs, not $7$. This forced (i)~a true non-circular existence proof of Lemma~\ref{lem:hstz} using the symmetric $3\times 3$ bilinear matrix $M$, its determinant factorization $\det M = 0$, explicit kernel vector, and a Rabinowitsch rank bound $\operatorname{rank}(M) \ge 2$; and (ii)~full resolution of all $8$ previously untouched orbits, which turned out to contain the hardest arithmetic geometry in the entire problem (higher-genus curves $g = 2, 3, 4$, the rank-$1$ curve \texttt{58a1}, and bielliptic quadratic Chabauty). Earlier audits also eradicated univariate-factor drops, \texttt{gcd} degree-jump blind spots, hard-coded singularities and birational maps, and all executable debug guards (\texttt{or True}).
+
+  \item \textbf{Four concrete implementation and transcription defects (\texttt{D1}--\texttt{D4}) caught by hostile audit:}
+  Even after all $15/15$ orbits were closed, a dedicated zero-assumption hostile audit of every layer from graph enumeration through quadratic Chabauty uncovered four real defects (one \texttt{MEDIUM}, three \texttt{LOW}), all now sealed in the release scripts:
+  \begin{itemize}
+    \item \texttt{D1} (\emph{Graph-search vertex-order bug}, \texttt{LOW}): An earlier version of \texttt{Cert~0} assumed that Sage's \texttt{subgraph\_search\_iterator(CycleGraph(4))} returns vertices in cyclic order, causing non-edges to be recorded in the extracted $4$-cycle edge sets on all $7$ graphs (the orbit count stayed right only by vertex-set symmetry). \emph{Fix:} Replaced in \texttt{cert/c4\_five\_edge\_cert.sage} by brute-force enumeration of all $\binom{6}{4} = 15$ four-edge subsets, constructing an explicit frame-preserving graph isomorphism $\pi: V(G) \to \{0,\dots,6\}$ for all $21/21$ fixed-$C_4$ configurations and all $27/27$ multi-$C_4$ pairs (including all three $C_4$'s in \texttt{G17}) onto all $15/15$ orbits.
+    \item \texttt{D2} (\emph{Integer normalization factor $32$ transcription error on \texttt{C3}}, \texttt{LOW}): Draft documentation for \texttt{G16\_OrbB} (\texttt{C3} $\to$ \texttt{26a3}) wrote the identity with the monic cubic $M_f(u)$ (where $-M_f(0) = 1/32 \notin \Qsq$, corresponding to the quadratic twist \texttt{832c1}) rather than the integer-normalized polynomial $M_{f,z}(u) = 32 M_f(u)$ ($32 = 2\cdot 4^2$, $-M_{f,z}(0) = 1$) actually certified by the code. \emph{Fix:} Corrected the identity and verified an explicit coordinate morphism $\phi = (X_{26}, Y_{26}): Q_2 \to \mathbf{26a3}$ identically modulo $Q_2$ with Gr\"obner indeterminacy locus $\emptyset$ (both in \texttt{cert/orbits\_11\_to\_15.sage} and in \texttt{lean/C4\_FiveEdge\_Theorems.lean}).
+    \item \texttt{D3} (\emph{Double-root precision exhaustion on $v = 0, \infty$ disks in Bianchi QC}, \texttt{MEDIUM} --- highest-severity finding): By the bielliptic involution $(v, Y) \mapsto (-v, Y)$, the quadratic Chabauty function $\rho_p(t)$ on the $v = 0$ ($v = pt$) and $v = \infty$ ($v^{-1} = pt$) residue disks is an \emph{even} power series $\rho_p(t) = g(t^2)$, so $t = 0$ is an exact \emph{double} root whenever $\rho_p(0) \in \Omega$. An initial naive recursive zoom $t \mapsto pt$ lost $2$ digits of $p$-adic precision per zoom level until the constant term $O(p^{25})$ fell below the $t^2$-term valuation and silently exited with $0$ roots and $0$ warnings---dropping the $4$ known points at $v = 0, \infty$ ($8/12$ instead of $12/12$) and creating a potential false-negative hazard for hypothetical unknown points with $v_p(t) \ge 12$. \emph{Fix:} In \texttt{cert/bianchi\_qc\_mws.sage}, on the $v = 0, \infty$ disks we assert that every odd coefficient vanishes to full precision, substitute $u = t^2$, explicitly deflate the exact linear factor $u = 0$, and solve the deflated series $h(u) = 0$ with strict tail-valuation and coefficient-precision inequalities. Across all $6$ primes in the release certificate (\texttt{prec=26}, as well as pre-release independent audit runs at \texttt{prec=25}, \texttt{28}, and \texttt{38}), all $12/12$ known points are recovered with $0$ surviving fakes.
+    \item \texttt{D4} (\emph{Missing MWS precision guard}, \texttt{LOW}): Prior to reducing the $p$-adic Mordell--Weil coordinate $n_i = \log_p(Q_i)/\log_p(G_i) \pmod{p^{e_i}}$, the code did not assert that the remaining precision after dividing by $\log_p(G_i)$ exceeded $e_i$. \emph{Fix:} Enforced \texttt{precision\_absolute() >= e\_i + 3} on every candidate in \texttt{cert/bianchi\_qc\_mws.sage} (main release runs at \texttt{prec=26}, embedded self-tests at \texttt{prec=25}; in the pre-release independent audit, the observed minimum precision was $21$--$24$ at \texttt{prec=25} and $35$--$37$ at \texttt{prec=38}, versus $\max e_i = 3$).
+  \end{itemize}
+
+  \item \textbf{False-negative validation benchmarks:}
+  To verify that the quadratic Chabauty and Mordell--Weil sieve engine does not over-filter true rational points, we ran five deliberate hiding benchmarks in the pre-release audit in which known non-trivial rational points are removed from the known-point set and must survive every sieve step:
+  \begin{itemize}
+    \item \emph{Internal Test~A:} Hiding $v = \pm 2/3$ ($4$ points) on $C_2$ ($p = 13, 17$) and hiding $v = \pm 4/7$ ($4$ points) on $C_s$ ($p = 5, 7$). In every run, $4/4$ ($100\%$) hidden true points survived the MWS and $0$ fake points survived.
+    \item \emph{External Test~B:} Applying the unmodified engine to an independent rank-$(1,1)$ bielliptic curve $Y^2 = v^6 - 3v^4 + 2v^2 + 1$ ($\mathbf{92b1} \times \mathbf{184b1}$, $\#\text{tors}=(1,1)$) at $p = 7$ with $v = \pm 2$ ($4$ points) hidden: again $4/4$ ($100\%$) hidden true points survived and $0$ fakes survived.
+  \end{itemize}
+  Three of these five benchmarks (\texttt{C2} at $p=13$, \texttt{C\_s} at $p=7$, and external $\mathbf{92b1}\times\mathbf{184b1}$ at $p=7$, each at \texttt{prec=25}) execute automatically inside every run of \texttt{cert/c4\_five\_edge\_cert.sage}, while the two extra hiding primes (\texttt{C2} at $p=17$ and \texttt{C\_s} at $p=5$) were verified in the pre-release hostile audit.
+\end{enumerate}
+
+\section{Graph Enumeration, the $(h,s,t,z)$ Parameterization, and Star Equations}\label{sec:setup}
+
+\subsection{Triangle-freeness and the 7 graphs / 15 pivot orbits}
+
+We begin with the self-contained proof that $G(A)$ is triangle-free, valid for arbitrary signs and zero squares.
+
+\begin{proposition}[$C_3$-freeness of $G(A)$]\label{prop:c3free}
+For every rational Diophantine septuple $A \subset \QQ^\times$, the graph $G(A)$ contains no triangle $C_3$.
+\end{proposition}
+
+\begin{proof}
+Suppose $G(A)$ contains a triangle on $\{p,q,r\} \subset A$, and let $\{a,b,c,d\} = A \setminus \{p,q,r\}$. Then $p,q,r$ are three distinct roots of the polynomial $Q(Y) := R_5(a,b,c,d,Y)$. Writing $s_1, s_2, s_3, s_4$ for the elementary symmetric polynomials in $a,b,c,d$, direct expansion of~\eqref{eq:R5} gives
+\[
+  Q(Y) = (1 - s_4)^2 Y^2 + \bigl(2s_1(1 - s_4) - 4(s_1 + s_3)\bigr) Y + \bigl(s_1^2 - 4(1 + s_2 + s_4)\bigr).
+\]
+Since $\deg_Y Q \le 2$ and $Q$ has three distinct roots $p,q,r$, we must have $Q(Y) \equiv 0$. Vanishing of the three coefficients forces $s_4 = 1$, $s_3 = -s_1$, and $s_2 = s_1^2/4 - 2$, whence
+\[
+  (T-a)(T-b)(T-c)(T-d) = T^4 - s_1 T^3 + \left(\frac{s_1^2}{4} - 2\right) T^2 + s_1 T + 1 = \left(T^2 - \frac{s_1}{2} T - 1\right)^2.
+\]
+Hence the quartic has repeated roots, contradicting that $a,b,c,d$ are pairwise distinct.
+\end{proof}
+
+Both identities in Proposition~\ref{prop:c3free} are formally verified in \texttt{lean/C4\_FiveEdge\_Theorems.lean} (\texttt{cert0\_R5\_quadratic\_in\_Y}, \texttt{cert0\_c3\_free\_quartic\_double\_root}).
+
+By Proposition~\ref{prop:c3free}, any counterexample to Theorem~\ref{thm:main} contains a $7$-vertex, $6$-edge, $C_3$-free, $C_4$-containing subgraph. Exhaustive enumeration via \texttt{nauty\_geng("7 6:6 -t")} in \texttt{cert/c4\_five\_edge\_cert.sage} (\texttt{Cert~0}) finds $21$ triangle-free $7$-vertex $6$-edge isomorphism classes ($29{,}344$ labelled graphs), of which \emph{exactly seven} contain $C_4$ ($9{,}345$ labelled graphs). We use the following explicit graph notation:
+\begin{itemize}
+  \item $\Delta_4(C_4)$: the $6$-vertex, $6$-edge graph obtained by attaching two pendant leaves to the \emph{same} vertex of $C_4$ (yielding a degree-$4$ vertex);
+  \item $C_4 + 2_{\mathrm{opp}}\text{-leaves}$ (resp.\ $C_4 + 2_{\mathrm{adj}}\text{-leaves}$): $C_4$ with two disjoint pendant leaves attached to two opposite (resp.\ adjacent) vertices of $C_4$;
+  \item $C_4 + P_3\text{-tail}$: $C_4$ with a path of length $2$ ($P_3$) attached by one endpoint to a vertex of $C_4$;
+  \item $K_{2,3}$: complete bipartite graph on $2 + 3$ vertices (which contains three distinct $4$-cycles); $K_2$ and $K_1$: an isolated edge and an isolated vertex.
+\end{itemize}
+
+In the standardized frame, the $4$-cycle is placed on vertices $\{3,4,5,6\}$ with edges $C_4 = \{(3,5), (4,5), (4,6), (3,6)\}$ (so $\{3,4\}$ and $\{5,6\}$ are the two opposite pairs), the outside triple is $\{0,1,2\}$, and vertex~$0$ is the designated pivot. Checking all $\binom{6}{4} = 15$ four-edge subsets of each of the $7$ graphs yields $21$ fixed-$C_4$ pivot configurations and $27$ total $(C_4, \text{pivot})$ pairs (since \texttt{G17} has three $C_4$'s and the other six graphs each have one). Explicit frame-preserving graph isomorphisms partition all $21$ (and all $27$) pairs into \textbf{exactly $15$ distinct orbits} ($3$ for \texttt{G11}, $2$ each for the remaining six graphs), summarized in Table~\ref{tab:seven_graphs}.
+
+\begin{table}[ht]
+\centering
+\caption{Complete classification of the $7$ triangle-free, $7$-vertex, $6$-edge, $C_4$-containing graphs ($9{,}345$ labelled graphs) and all $15$ distinct $(C_4, \text{pivot})$ orbits in the frame $C_4 = 3\text{-}5\text{-}4\text{-}6\text{-}3$ with pivot~$0$. Every orbit is unconditionally excluded.}
+\label{tab:seven_graphs}
+\scriptsize
+\setlength{\tabcolsep}{3.8pt}
+\begin{tabular}{@{}llllcll@{}}
+\toprule
+Graph & Structure & Deg.\ Seq. & Lab. & Orbit ID & Extra 2 Edges & Exclusion Route \\
+\midrule
+\texttt{G05} & $\Delta_4(C_4) \cup K_1$ & $(4,2,2,2,1,1,0)$ & $1{,}260$
+  & \texttt{G05\_OrbA} & $(1,3),(2,3)$ & $\sqrt{6}$ obstruction (0 EC rk; Lean~4) \\
+  & & & & \texttt{G05\_OrbB} & $(0,3),(1,3)$ & Hilbert-90 $+$ $\QQ_2$ val.\ (0 EC rk) \\
+\addlinespace[2pt]
+\texttt{G17} & $K_{2,3} \cup 2K_1$ & $(3,3,2,2,2,0,0)$ & $210$
+  & \texttt{G17\_OrbA} & $(1,3),(1,4)$ & \texttt{20a1} ($\rk=0$, $\#6$) \\
+  & & & & \texttt{G17\_OrbB} & $(0,3),(0,4)$ & $X=-1$ (real) $+$ $\sqrt{2}$ (0 EC rk; Lean~4) \\
+\addlinespace[2pt]
+\texttt{G18} & $C_4 \cup P_3$ & $(2,2,2,2,2,1,1)$ & $315$
+  & \texttt{G18\_OrbA} & $(0,1),(0,2)$ & Collision $+$ \texttt{24a4} ($\#4$), \texttt{24a1} ($\#8$) \\
+  & & & & \texttt{G18\_OrbB} & $(0,1),(1,2)$ & Collision $+$ twin Pyth.\ $\to$ \texttt{44a1} ($\#3$) \\
+\addlinespace[2pt]
+\texttt{G16} & $(C_4+2_{\mathrm{opp}}\text{-leaves}) \cup K_1$ & $(3,3,2,2,1,1,0)$ & $1{,}260$
+  & \texttt{G16\_OrbA} & $(1,3),(2,4)$ & $\sqrt{2}$ $+$ Fermat $a^4+b^4=c^2$ (Lean~4; \texttt{64a1}) \\
+  & & & & \texttt{G16\_OrbB} & $(0,3),(1,4)$ & \texttt{C3}: $Q_2 \to \mathbf{26a3}$ (deg~$3$, $\rk=0$, $\#3$) \\
+\addlinespace[2pt]
+\texttt{G07} & $(C_4+\text{leaf}) \cup K_2$ & $(3,2,2,2,1,1,1)$ & $1{,}260$
+  & \texttt{G07\_OrbA} & $(0,3),(1,2)$ & $3h+4$, real, \texttt{80a1}, \texttt{17a4}, \texttt{24a4} ($\times 2$) \\
+  & & & & \texttt{G07\_OrbB} & $(1,3),(0,2)$ & $C_s$ QC, $C_2$ QC, \texttt{30a1} $+\,\QQ_3/\QQ_5$ \\
+\addlinespace[2pt]
+\texttt{G11} & $(C_4+P_3\text{-tail}) \cup K_1$ & $(3,2,2,2,2,1,0)$ & $2{,}520$
+  & \texttt{G11\_OrbA} & $(1,3),(1,2)$ & Real, \texttt{80a3}, $2$-desc (\texttt{24a1}/$\bmod 64$), \texttt{48a3} \\
+  & & & & \texttt{G11\_OrbB} & $(0,3),(0,1)$ & $C_s$ QC, \texttt{30a1} $+\,\QQ_3/\QQ_5$, $C_2$ QC \\
+  & & & & \texttt{G11\_OrbC} & $(1,3),(0,1)$ & $C_s$ QC, \texttt{30a1} $+\,\QQ_3/\QQ_5$, $C_2$ QC \\
+\addlinespace[2pt]
+\texttt{G15} & $(C_4+2_{\mathrm{adj}}\text{-leaves}) \cup K_1$ & $(3,3,2,2,1,1,0)$ & $2{,}520$
+  & \texttt{G15\_OrbA} & $(1,3),(2,5)$ & Real $+$ $3$-step Cremona $\to$ \texttt{48a3} ($\#8$) \\
+  & & & & \texttt{G15\_OrbB} & $(0,3),(1,5)$ & \texttt{30a1} $+\,\QQ_3/\QQ_5$; \texttt{C4} $\to$ \texttt{11a3} \& \texttt{14a4} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Non-circular existence of $(h,s,t,z)$ coordinates}
+
+Let $A = \{x_0, x_1, \dots, x_6\} \subset \QQ^\times$ be a rational Diophantine septuple containing the $4$-cycle $C_4 = 3\text{-}5\text{-}4\text{-}6\text{-}3$ in $G(A)$, with outside triple $\{x_0, x_1, x_2\}$. The four $C_4$-edges mean that $R_5(x_0, x_1, x_2, u, v) = 0$ for all four pairs $(u, v) \in \{x_3, x_4\} \times \{x_5, x_6\}$. Writing $(p,q,r) := (x_0, x_1, x_2)$, the polynomial $R_5(p,q,r,u,v)$ is symmetric and biquadratic in $(u,v)$, so it is represented by a symmetric $3 \times 3$ matrix $M(p,q,r)$:
+\begin{equation}\label{eq:bilinear_M}
+  R_5(p,q,r,u,v) = \begin{pmatrix} u^2 & u & 1 \end{pmatrix} M(p,q,r) \begin{pmatrix} v^2 \\ v \\ 1 \end{pmatrix}.
+\end{equation}
+
+\begin{lemma}[Non-Circular $(h,s,t,z)$ Parameterization and Degeneracy Locus]\label{lem:hstz}
+Let $A = \{x_0, \dots, x_6\} \subset \QQ^\times$ be a rational Diophantine septuple containing the $4$-cycle $3\text{-}5\text{-}4\text{-}6\text{-}3$ in $G(A)$.
+\begin{enumerate}[(a)]
+  \item \textbf{Zero-square prohibition on shared $C_4$-supporting quintuples.} If a regular quintuple $\{a,b,c,d,e\}$ satisfies $ab + 1 = 0$, then $\disc_e(R_5(a,b,c,d,e)) \equiv 0$. Consequently, $x_i x_j + 1 \neq 0$ for every pair $\{i,j\}$ common to the complementary $5$-tuples of two distinct $C_4$-edges---in particular, for every pair $\{i,j\} \subset \{0,1,2\}$ (so $x_0 x_1 + 1$, $x_0 x_2 + 1$, and $x_1 x_2 + 1$ are all nonzero squares).
+  \item \textbf{Non-circular pivot selection and $(h,s,t,z)$ coordinates.} Up to permuting the outside triple $\{x_0, x_1, x_2\}$ (which moves the graph into one of the $15$ orbits of Table~\ref{tab:seven_graphs}), the designated pivot $x_0 = p$ satisfies $\mathrm{piv}_p := qr(p^2 - p(q+r) - 2) - 1 = 0$, where $q = x_1, r = x_2$. Setting $\ell_i := x_0 x_i$ ($i = 0, \dots, 6$), $X := x_0^2 = \ell_0$, $h := 1/(qr)$, and $s := (pq - qr)/(1 + qr)$, there exist $t, z \in \QQ^\times$ such that $L := h + 1 \neq 0$, $D := L/h$, $K := (s+1)^2/s$, and
+  \begin{equation}\label{eq:ell_coords}
+  \begin{aligned}
+    \ell_0 &= X = \frac{(h+s+1)(hs+s+1)}{hs}, &
+    \ell_1 &= D(1+s) - 1, &
+    \ell_2 &= D\bigl(1 + s^{-1}\bigr) - 1, \\
+    \ell_3 &= L t - 1, &
+    \ell_4 &= L t^{-1} - 1, &
+    \ell_5 &= L z - 1, &
+    \ell_6 &= L z^{-1} - 1.
+  \end{aligned}
+  \end{equation}
+  Moreover, $X \in (\QQ^\times)^2$, $D = x_1 x_2 + 1 \in (\QQ^\times)^2$, $s = (\ell_1+1)/(\ell_2+1) \in (\QQ^\times)^2$ (so $s = u^2$ for some $u \in \QQ^\times$), and $1 + s = (x_0 x_1 + 1)/D \in (\QQ^\times)^2$.
+  \item \textbf{Bidirectional $C_4$ defining relation.} Define
+  \begin{equation}\label{eq:F_c4}
+    F(s,t,z) := s(t-1)^2(z-1)^2 - 4tz(s+1)^2.
+  \end{equation}
+  For each of the four $C_4$-edges $(i,j) \in \{3,4\} \times \{5,6\}$, the numerator of $R_5(x_0, x_1, x_2, x_i, x_j)$ in $(h,s,t,z)$ equals $F(s,t,z)$ times a product of forbidden factors from $\{h, s, t, z, h+1, h+s+1, hs+s+1\}$. Thus on the non-degenerate locus, $R_5 = 0 \iff F(s,t,z) = 0$, equivalently
+  \begin{equation}\label{eq:Zsum}
+    z + z^{-1} = 2 + \frac{4Kt}{(t-1)^2}.
+  \end{equation}
+  \item \textbf{Twelve forbidden factors.} None of the twelve polynomials
+  \[
+    h,\; s,\; t,\; h+1,\; h+s+1,\; hs+s+1,\; s-1,\; s+1,\; t-1,\; t+1,\; s+t,\; st+1
+  \]
+  can vanish for a valid septuple $A$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Part~(a) follows from the polynomial identity $\disc_e R_5(a, -1/a, c, d, e) \equiv 0$ (\texttt{lemma1\_zero\_sq\_disc\_zero}): if two distinct $C_4$-edges share a pair $\{i,j\}$ in their complementary $5$-tuples, the remaining variable in the corresponding $R_5$ quadratic has two distinct roots, so its discriminant cannot vanish.
+
+For~(b), the vectors $v_3 = (x_3^2, x_3, 1)^T$, $v_4 = (x_4^2, x_4, 1)^T$ are linearly independent (as $x_3 \neq x_4$), and similarly $v_5, v_6$ are linearly independent. Since $v_i^T M v_j = 0$ for all $(i,j) \in \{3,4\}\times\{5,6\}$, the $2$-dimensional subspace $\operatorname{span}(v_5, v_6)$ lies in the orthogonal complement of $M \operatorname{span}(v_3, v_4)$, forcing $\det M(p,q,r) = 0$. Direct expansion (\texttt{lemma1\_det\_M\_factorization}) gives the exact cyclic factorization
+\[
+  \det M(p,q,r) = -2\, \mathrm{piv}_p\, \mathrm{piv}_q\, \mathrm{piv}_r,
+  \qquad \mathrm{piv}_p := qr\bigl(p^2 - p(q+r) - 2\bigr) - 1.
+\]
+Hence at least one of $\mathrm{piv}_p, \mathrm{piv}_q, \mathrm{piv}_r$ vanishes; relabelling that element as the pivot $x_0 = p$ moves $G(A)$ into one of the $15$ orbits of Table~\ref{tab:seven_graphs} and ensures $\mathrm{piv}_p = 0$. From $h = 1/(qr)$ and $s = (pq-qr)/(1+qr)$, we have $L = h + 1 = (1 + qr)/(qr) \neq 0$ by~(a) (\texttt{lemma1\_L\_ne\_zero}), $1 + s = (pq+1)/(1+qr) \neq 0$, and the algebraic identities modulo $\mathrm{piv}_p$ (\texttt{lemma1\_pivot\_s\_equiv}) yield the formulas for $\ell_0, \ell_1, \ell_2$ in~\eqref{eq:ell_coords}. Furthermore, the vector $k := (1 - L^2, -p, p^2)^T$ lies in $\ker M$ modulo $\mathrm{piv}_p$ (\texttt{lemma1\_pivot\_kernel\_vec}). A Rabinowitsch ideal check in \texttt{Cert~1} ($1 \in I_{\mathrm{rab}}$ over $\QQ[p,q,r,w]$) proves that $\operatorname{rank}(M) \ge 2$ on all pairwise distinct nonzero triples with $(pq+1)(pr+1)(qr+1) \neq 0$. Therefore $\dim \ker M = 1$, so $\ker M = \QQ k$ (as $p \neq 0$ implies $k \neq 0$). Since $v_i^T M v_j = 0$ for all $(i,j) \in \{3,4\} \times \{5,6\}$ and $\dim \operatorname{span}(v_5, v_6) = 2$, we have $\dim\bigl(M \operatorname{span}(v_3, v_4)\bigr) \le 1$, which forces $\operatorname{span}(v_3, v_4) \cap \ker M \neq \{0\}$ and hence $k \in \operatorname{span}(v_3, v_4)$. Direct determinant expansion gives
+\[
+  \det(v_3, v_4, k) = (x_3 - x_4)\bigl((p x_3 + 1)(p x_4 + 1) - L^2\bigr) = 0;
+\]
+since $x_3 \neq x_4$, we conclude that $(p x_3 + 1)(p x_4 + 1) = L^2$, and symmetrically $(p x_5 + 1)(p x_6 + 1) = L^2$. Defining $t := (\ell_3 + 1)/L$ and $z := (\ell_5 + 1)/L$ yields $\ell_4 + 1 = L/t$ and $\ell_6 + 1 = L/z$, establishing~\eqref{eq:ell_coords} without circularity. The square conditions on $X, D, s, 1+s$ then follow immediately from $x_i x_j + 1 \in (\QQ^\times)^2$ on $\{0,1,2\}$.
+
+Part~(c) is certified in \texttt{Cert~1} and \texttt{lemma1\_c4\_iff\_F}. For~(d), $h,s,t \neq 0$ are poles; $h+1=0$ violates $L \neq 0$; $h+s+1=0$ or $hs+s+1=0$ forces $X = 0$; $s = \pm 1$ forces $\ell_1 = \ell_2$; $t = \pm 1$ forces $\ell_3 = \ell_4$; and $F(-t, t, z) = -t(t-1)^2(z+1)^2$, $t\,F(-t^{-1}, t, z) = -(t-1)^2(z+1)^2$ force $z = -1$, giving $\ell_5 = \ell_6$ (\texttt{lemma1\_c4\_forbidden\_s\_plus\_t}, \texttt{lemma1\_c4\_forbidden\_st\_plus\_1}).
+\end{proof}
+
+\subsection{Unconditionality of the star equation $K_3 = 0$ and zero-square audit}
+
+Whenever a vertex $v \in A$ has degree~$3$ in $G(A)$, its three incident regular quintuples correspond to a $K_{1,3}$ star centered at $v$ with neighbors $\{n_1, n_2, n_3\}$ and non-neighbors $\{a, b, c\} = A \setminus (\{v\} \cup N(v))$. For fixed $n_1$, the remaining neighbors $n_2, n_3$ satisfy the quadratic $R_5(a,b,c,n_1,Y) = A(n_1) Y^2 + B(n_1) Y + C(n_1) = 0$. When $A(n_1) \neq 0$, Vieta substitution $n_2 + n_3 = -B/A$, $n_2 n_3 = C/A$ into $R_5(a,b,c,n_2,n_3) = 0$ gives the exact factorization (\texttt{lemma1\_star\_K3\_identity})
+\[
+  \mathrm{num}\bigl(R_5(a,b,c,n_2,n_3)\bigr) = K_3(a,b,c) \cdot R_5(a,b,c,n_1,n_1),
+\]
+where $s_1 := a + b + c$, $s_2 := ab + bc + ca$, and $K_3(a,b,c) = (abc)^2(s_1^2 - 4s_2 - 12) - 6(abc)s_1 - 4s_2 - 3$. In $\ell$-coordinates, setting $\ell_a := x_0 a$, $\ell_b := x_0 b$, $\ell_c := x_0 c$ with $S_0 := \ell_a + \ell_b + \ell_c$ and $Q_0 := \ell_a \ell_b + \ell_b \ell_c + \ell_c \ell_a$, multiplying $K_3(a,b,c)$ by $X^4 = x_0^8$ yields
+\[
+  (\ell_a \ell_b \ell_c)^2(S_0^2 - 4Q_0 - 12X) - 6X^2(\ell_a \ell_b \ell_c)S_0 - 4X^3 Q_0 - 3X^4 = 0.
+\]
+
+To ensure \emph{complete unconditionality} with zero hidden exceptions, \texttt{Cert~1} proves via four explicit Rabinowitsch ideal checks ($1 \in I$) that $K_3(a,b,c) = 0$ still holds in every boundary case:
+\begin{enumerate}[(1)]
+  \item $abc\,n_1 = 1$ (leading coefficient $A(n_1) = 0$): forces $K_3(a,b,c) = 0$ or a vertex collision;
+  \item $b = -1/a$ (a zero square among $\{a,b,c\}$): $R_5$ reduces to a bilinear factor $L_{2b}$ whose vanishing on all three neighbor pairs forces $K_3(a,-1/a,c) = 0$ (also verified in Lean~4: \texttt{star\_K3\_zero\_sq\_b\_inv\_a});
+  \item $A(n_1) \neq 0$: $R_5(a,b,c,n_1,n_1) = 0$ is impossible for pairwise distinct $n_1, n_2, n_3$;
+  \item $a = 0$ (boundary sanity check): also forces $K_3(0,b,c) = 0$ (\texttt{star\_K3\_a\_eq\_zero}).
+\end{enumerate}
+
+In addition, \texttt{Cert~1} audits all $\binom{7}{2} = 21$ pairwise conditions $p_{ij} := x_i x_j + 1 = 0$ in $(h,s,t,z)$-coordinates. In particular, $p_{03}$ and $p_{13}$ vanish only on forbidden factors, and for $p_{34} = \ell_3 \ell_4 / X + 1 = 0$, Gr\"obner elimination shows that its intersection with both \texttt{G05\_OrbA} and \texttt{G05\_OrbB} has no non-degenerate rational points (only $s \in \{0, \pm 1\}$).
+
+For all $15$ orbits in Table~\ref{tab:seven_graphs}, the two extra edges beyond $C_4$ are encoded either by $K_3 = 0$ (eliminating $z$ via~\eqref{eq:F_c4} when $z$ appears, producing $f_{25}$ and $f_{15}$) or directly by $R_5 = 0$ using $\ell_5 + \ell_6 = L(z+z^{-1}) - 2$ and $\ell_5 \ell_6 = L^2 - L(z+z^{-1}) + 1$ with~\eqref{eq:Zsum} (for outside edges $(0,1),(0,2),(1,2)$). Stripping only the twelve forbidden factors of Lemma~\ref{lem:hstz}(d) yields clean polynomials $f_{03}, f_{04}, f_{13}, f_{14}, f_{23}, f_{24}, f_{12}, f_{02}, f_{01}, f_{25}, f_{15} \in \QQ[h,s,t]$. Across all $17$ resultant computations logged in \texttt{cert/expected\_cert\_summary.json}---namely the $2$ $z$-eliminations producing $f_{25}$ and $f_{15}$ together with the $15$ orbit-level eliminations ($\Res_h$ on $10$ orbits and $\Res_t$ on $5$ orbits)---\emph{no} univariate factor is ever silently dropped: $16$ of the $17$ yield zero non-forbidden univariate factors, and the sole exception (\texttt{3h+4} in \texttt{G07\_OrbA}) is excluded individually.
+
+\section{Elementary and Purely Local Exclusions (Zero Elliptic-Curve Rank Assumptions)}\label{sec:elementary}
+
+Four of the $15$ orbits---\texttt{G05\_OrbA}, \texttt{G05\_OrbB} (eliminating the entire graph \texttt{G05}), \texttt{G17\_OrbB}, and \texttt{G16\_OrbA}---are eliminated with \emph{zero} elliptic-curve rank assumptions, using only elementary algebra, $2$-adic valuations, and Fermat's infinite descent. Moreover, all four $(5,8)$ genus-$1$ components appearing in Orbits~$11$--$15$ also admit a rank-free $\QQ_3/\QQ_5$ local obstruction proof.
+
+\subsection{Complete exclusion of \texttt{G05} ($\Delta_4(C_4) \cup K_1$, both orbits)}
+
+\begin{proposition}[\texttt{G05}, $2/2$ orbits]\label{prop:G05}
+No rational Diophantine septuple $A$ has $\texttt{G05} \subseteq G(A)$.
+\end{proposition}
+
+\begin{proof}
+\emph{Orbit A: extra edges $(1,3),(2,3)$.} Eliminating $h$ from $f_{13}, f_{23}$ yields a single irreducible factor $G_{05}(s,t) = 0$. Setting $s = u^2$, $W = u + u^{-1}$, and $T = t + t^{-1}$, $G_{05}(u^2, t)$ splits into conjugate branches $T = 2(2W^2 \pm 3W + 2)/(\pm 3W + 2)$ exchanged by $u \mapsto -u$. Taking the $+$ branch ($3u^2 + 2u + 3$ has no rational roots), $T^2 - 4 \in \Qsq$ reduces to $u^2 + u + 1 \in \Qsq$, parameterized by $u(k) = (2k-1)/(1-k^2)$ ($k \notin \{0, \pm 1, 1/2, 2\}$). For both roots $t_{\pm}(k)$ of $t + t^{-1} = T(u(k))$, $\gcd_h(f_{13}, f_{23})$ determines $h_{\pm}(k) \in \QQ(k)$ uniquely (with all \texttt{gcd} degree-jump roots lying in $\{0, 2, 1/2\}$), and
+\[
+  (x_1 x_3 + 1)(x_3 x_4 + 1) = 6\, r_{\pm}(k)^2,
+\]
+where the degree-$6$ numerators of $r_{\pm}(k)$ have no rational roots (\texttt{g05\_pos\_num6\_ne\_zero}, \texttt{g05\_neg\_num6\_ne\_zero}) and the zero-square locus $p_{34} = 0$ contains no non-degenerate solutions. Since $6 \notin \Qsq$ (\texttt{six\_not\_rat\_sq}), no non-degenerate rational solution exists (\texttt{g05\_pos\_branch\_no\_nondegenerate}, \texttt{g05\_neg\_branch\_no\_nondegenerate}).
+
+\emph{Orbit B: extra edges $(0,3),(1,3)$.} Eliminating $h$ from $f_{03}, f_{13}$ gives a single irreducible polynomial $P_{05b}(s,t) = 0$. Since $s = u^2$ and $1+s = v^2$, writing $w = \pm v/u$ surjectively parameterizes $s = 1/(w^2 - 1)$ (verified modulo $v^2 - u^2 - 1$), under which $P_{05b}$ splits into conjugate $t$-quadratic factors $F_{05b}(w,t)$ and $F_{05b}(-w,t)$ (\texttt{g05\_orbB\_split\_identity}). Taking $F_{05b}(w,t) = 0$ without loss of generality, its leading coefficient is $-3(w-1)^2$ and its $t$-discriminant is $4(w-1)^2 D_w$ with $D_w = (w+1)(4w^3 - 12w^2 + 9w + 1)$ (\texttt{g05\_orbB\_disc\_identity}). Working in $K = \QQ(w)[y_0]/(y_0^2 - D_w)$, the $z$-discriminant $z_{\mathrm{disc}} = t(st+1)(t+s) = a_z + b_z y_0$ has square norm $a_z^2 - D_w b_z^2 = c_z^2$, where $c_z = (w - 5/3) w^2 (w^2 - 2)/((w+1)(w-1)^4)$. The Hilbert-90 identity
+\[
+  2(a_z - c_z)\, z_{\mathrm{disc}} = \bigl((a_z - c_z) + b_z y_0\bigr)^2
+\]
+(\texttt{g05\_orbB\_hilbert90\_identity}) forces $2(a_z - c_z) \in (\QQ^\times)^2$, whose squarefree kernel is $3(3w-5)(w+1)$ (the sole root $w = 5/3$ of $a_z - c_z$ gives $t \in \{0, -16/9\}$, degenerate with $st + 1 = 0$). Setting $3(3w-5)(w+1) = (3r(w+1))^2$ gives the rational parameterization
+\[
+  w = \frac{15 r^2 - 1}{9 r^2 - 1}, \qquad w^2 - 1 = \frac{12 r^2 (12 r^2 - 1)}{(9 r^2 - 1)^2}
+\]
+(\texttt{g05\_orbB\_w\_param\_identity}). Now $s = 1/(w^2 - 1) \in \Qsq$ requires $3(12 r^2 - 1) \in \Qsq$, while $D_w \in \Qsq$ and $p_{03} p_{34} \in \Qsq$ must hold simultaneously. A complete symbolic $2$-adic valuation partition of all $r \in \QQ_2$ yields a contradiction in every case:
+\begin{itemize}
+  \item $v_2(r) \ge 1$: writing $r = a/b$ with $2 \mid a$, $2 \nmid b$ gives $3(12a^2 - b^2) \equiv 5 \pmod{8}$, impossible for a square (\texttt{g05\_orbB\_v2\_ge1\_not\_sq}).
+  \item $v_2(r) = -1$: writing $r = a/(2b_1)$ with $2 \nmid a b_1$ gives $3(12a^2 - 4b_1^2) \equiv 24 \pmod{32}$, having odd valuation $v_2 = 3$ (\texttt{g05\_orbB\_v2\_neg1\_not\_sq}).
+  \item $v_2(r) = 0$ (Regime~A, $9r^2 = 1 + t_A$ with $v_2(t_A) \ge 3$): for $v_2(t_A) = 3$, the odd part of $D_w$ is $\equiv 5 \pmod{8}$; for $v_2(t_A) \ge 4$, the exact $2$-adic valuations of the trace and norm of $p_{03} p_{34}$ force $v_2(p_{03} p_{34})$ to be strictly odd (verified symbolically in \texttt{Cert~2} for all $t_A$).
+  \item $v_2(r) \le -2$ (Regime~B, $S = 1/r^2$ with $v_2(S) = 2k \ge 4$): for $k = 2, 3$, $D_w$ is non-square in $\QQ_2$ ($\equiv 6, 5 \pmod 8$); for $k = 4, 5, 6, 7$ and uniformly for all $k \ge 8$, the leading $2$-adic terms of trace and norm force $v_2(p_{03} p_{34})$ to be strictly odd.
+\end{itemize}
+Hence no rational solution exists in either orbit.
+\end{proof}
+
+\subsection{Unconditional Lean~4 exclusions of \texttt{G17\_OrbB} and \texttt{G16\_OrbA}}
+
+\begin{proposition}[\texttt{G17\_OrbB}: $(0,3),(0,4)$]\label{prop:G17B}
+Orbit \texttt{G17\_OrbB} admits no non-degenerate rational solution.
+\end{proposition}
+
+\begin{proof}
+Eliminating $t$ from $f_{03}, f_{04}$ yields exactly two non-forbidden irreducible components in $\QQ[h,s]$:
+\begin{enumerate}[(i)]
+  \item \texttt{HS\#0}: $h s + (s+1)^2 = 0$, which implies $X = (h+s+1)(hs+s+1)/(hs) = -1 < 0$, contradicting $X \in \Qsq$ (\texttt{g17\_orbB\_HS0\_real\_obstruction}).
+  \item \texttt{HS\#1}: writing $s = u^2$, $W = u + u^{-1}$, and $U = W^2$, the curve equation is exactly $U(U - 4) = 2 h^2 X$, i.e., $(W(u - u^{-1}))^2 = 2 h^2 X$ (\texttt{g17\_orbB\_HS1\_identity}). Since $X = x_0^2 \in (\QQ^\times)^2$ and $h \neq 0$, $u \neq \pm 1$, this forces $2 \in \Qsq$, contradicting \texttt{two\_not\_rat\_sq} (\texttt{g17\_orbB\_HS1\_no\_rational\_solution}).
+\end{enumerate}
+\end{proof}
+
+\begin{proposition}[\texttt{G16\_OrbA}: $(1,3),(2,4)$]\label{prop:G16A}
+Orbit \texttt{G16\_OrbA} admits no non-degenerate rational solution.
+\end{proposition}
+
+\begin{proof}
+Eliminating $t$ from $f_{13}, f_{24}$ yields exactly two irreducible components in $\QQ[h,s]$: $G_1(h,s) = h^2 s - (s+1)^2 = 0$ and a bidegree-$(4,6)$ component $G_2(h,s) = 0$.
+
+\emph{Component $G_2$.} Setting $s = u^2$ and $W = u + u^{-1}$ gives $G_2(h, u^2) = u^6 F_+(h,W) F_-(h,W)$ with $F_-(h,W) = -F_+(h,-W)$ and $F_+(h,W) = h^2 W - 6hW^2 + W^3 - 2h^2 - 4hW - 2W^2$ (\texttt{g16\_G2\_factorization}). Assuming $F_+ = 0$ by $u \mapsto -u$ symmetry and putting $y = h/W$, we get $W = 2(y+1)^2/(y^2-6y+1)$ (denominator nonzero over $\QQ$) and $(u - u^{-1})^2 = W^2 - 4 = 64 y (y-1)^2/(y^2 - 6y + 1)^2$, forcing $y = r^2$ ($r \in \QQ^\times$). Solving $u^2 - W u + 1 = 0$ gives $u = (r^2 \pm 2r - 1)/(r^2 \mp 2r - 1)$ and hence
+\[
+  1 + s = 1 + u^2 = 2\left(\frac{r^2 + 1}{r^2 \mp 2r - 1}\right)^2,
+\]
+contradicting $1 + s \in (\QQ^\times)^2$ since $2 \notin \Qsq$ (\texttt{g16\_G2\_full\_no\_rational\_solution}).
+
+\emph{Component $G_1$.} Here $h = \pm(u + u^{-1})$. Substituting into $\gcd_t(f_{13}, f_{24})$ gives polynomials $P_+(u,t)$ and $P_-(u,t) = P_+(-u,t)$ (\texttt{g16\_G1\_Pm\_symm}). Assuming $P_+ = 0$ and setting $X_1 = ut$ gives $t P_+(u,t) = Q(X_1, t) = A(X_1) t^2 + B(X_1) t + C(X_1)$ with $A(X_1) = -(X_1^3 - 2X_1^2 + X_1 - 4)$ (no rational roots) and $\disc_t(Q) = 16 X_1 (X_1 - 1)^2 (X_1^2 + 1)^2$. Since $X_1 = 1$ forces $t = -1$, we obtain $X_1 = w^2$ ($w \in \QQ^\times$), giving $t(w) = -w(2w^3 - w^2 + 1)/(w^3 - w + 2)$, $u(w) = -w(w^3 - w + 2)/(2w^3 - w^2 + 1)$ (both cubic denominators have no rational roots), and the exact identity
+\[
+  1 + s = 1 + u(w)^2 = \frac{(w^2 + 1)^2 (w^4 + 1)}{(2w^3 - w^2 + 1)^2}.
+\]
+Thus $w^4 + 1 = Y^2$ for some $Y \in \QQ$, which clears to $a^4 + b^4 = c^2$ in positive integers, impossible by Fermat's infinite descent (\texttt{fermat\_fourth\_sum\_nat}, \texttt{fermat\_fourth\_add\_one\_eq\_sq}, \texttt{g16\_G1\_no\_nondegenerate}). In \texttt{cert/c4\_five\_edge\_cert.sage}, $Y^2 = w^4 + 1$ is additionally cross-checked via the rank-zero curve \texttt{64a1}.
+\end{proof}
+
+\begin{remark}[Bonus rank-free $\QQ_3/\QQ_5$ obstruction on the four $(5,8)$ genus-$1$ components]\label{rem:30a1_local}
+In Section~\ref{sec:elliptic} below, the four bidegree-$(5,8)$ genus-$1$ components appearing in \texttt{G15\_OrbB}, \texttt{G11\_OrbB}, \texttt{G07\_OrbB}, and \texttt{G11\_OrbC} are eliminated via the rank-zero elliptic curve \texttt{30a1}. Remarkably, \texttt{cert/orbits\_11\_to\_15.sage} also proves their emptiness \emph{without any elliptic-curve rank assumption}: expressing $s_E(x,y) = a_0(x) + a_1(x) y$ on $E_{30}: y^2 + (x+1)y = x^3 + x + 2$ gives the exact rational norm identity (\texttt{e30a1\_norm\_sE\_identity})
+\[
+  \mathrm{Norm}(s_E) = \frac{9 x^2 (x+1)^2 (x^2 + 3x + 18)^2}{(x+3)^2 (x^2 + 3) (x^2 - 12x - 9)^2},
+\]
+with formal-group expansions $s_E(\mathcal{O}) = 3 + O(u)$ and $s_E(u) = 12 u^2 (1 + O(u))$ at the double zeros $T_1 = (-1,0)$ and $T_2 = (0,1)$. Exhaustive $p$-adic ball-tree subdivision over all of $E_{30}(\QQ_p)$ for $p \in \{3, 5\}$ proves that no point satisfies $s_E \in (\QQ_p^\times)^2$ and $1 + s_E \in (\QQ_p^\times)^2$ simultaneously (\texttt{unresolved\_balls = 0} for both $\QQ_3$ and $\QQ_5$). Because $s \mapsto 1/s$ preserves this condition, all four $(5,8)$ components are doubly excluded---both globally via \texttt{30a1} and locally over $\QQ_3$ and $\QQ_5$.
+\end{remark}
+
+\section{Rank-Zero Elliptic Curves and Higher-Genus Reductions}\label{sec:elliptic}
+
+We now summarize the exclusions of all orbits and components resolved by rank-zero elliptic curves (and higher-genus quotients onto rank-zero curves). Every rank-zero elliptic curve is double-certified in \texttt{SageMath~10.7} via both \texttt{rank(only\_use\_mwrank=True) == 0} and \texttt{rank\_bounds() == (0, 0)}, and all birational maps are checked by ideal reduction; all curves appear in Table~\ref{tab:ec_table}.
+
+\subsection{\texttt{G17\_OrbA} ($(1,3),(1,4)$): completes \texttt{G17} ($2/2$)}
+
+Eliminating $h$ from $f_{13}, f_{14}$ yields a single factor $G_{17}(s,t) = 0$ expressing $S := s + s^{-1} = (T^3 - 6T^2 - 4T - 8)/(8T)$ in terms of $T := t + t^{-1}$ ($T \neq 0$ since $t^2 + 1 \neq 0$). Then $(s - s^{-1})^2 = S^2 - 4 \in \Qsq$ reduces to the quartic $Y^2 = t^4 - 8t^3 - 2t^2 - 8t + 1$. Introducing the auxiliary coordinate $w_1 := (Y - 1 + 4t)/t^2$ (distinct from the coordinate $z$ of Lemma~\ref{lem:hstz}), $U := -8w_1$, and $V := 8(2(w_1^2 - 1)t - 8w_1 + 8)$ maps birationally to $V^2 = U^3 - 8U^2 + 960U + 8704$, whose minimal model is \texttt{20a1} ($N=20$, $\rk=0$, $E(\QQ) \cong \ZZ/6\ZZ$). Pulling back all six rational points gives $w_1 \in \{\pm 1, -9\}$ (plus $\infty$): in the defining relation $(w_1^2 - 1)t^2 + (-8w_1 + 8)t + (2w_1 + 18) = 0$, the case $w_1 = -1$ reduces to the linear equation $16t + 16 = 0$ (giving $t = -1$), whereas $w_1 = 1$ degenerates to the inconsistent constant equation $20 = 0$ (yielding no finite root, i.e., $t = \infty$); together with $w_1 = -9$ ($80t(t+1) = 0$) and $w_1 = \infty$, every case yields $t \in \{-1, 0, 1, \infty\}$, all degenerate (\texttt{g17\_orbA\_birational\_20a1}, \texttt{g17\_orbA\_torsion\_degeneracy}). Together with Proposition~\ref{prop:G17B}, this completes \texttt{G17} ($2/2$).
+
+\subsection{\texttt{G18\_OrbA} and \texttt{G18\_OrbB}: completes \texttt{G18} ($2/2$)}
+
+\emph{Orbit A: $(0,1),(0,2)$.} Computing $\Res_h(f_{01}, f_{02})$ across all factor pairs yields three irreducible components in $\QQ[s,t]$:
+\begin{itemize}
+  \item \textbf{Comp~0:} $H_0(s,t) = F(s,t,t) = 0$ (\texttt{g18\_comp0\_collision\_identity}), which compared with~\eqref{eq:Zsum} forces $z + z^{-1} = t + t^{-1}$ and hence a vertex collision $\{x_5, x_6\} = \{x_3, x_4\}$.
+  \item \textbf{Comp~1 ($C_1$, bidegree $(4,4)$):} Quadratic in $T = t + t^{-1}$ with leading coefficient $s(s-1)^2$ and discriminant $16 s(s+1)^4(s^2 - s + 1)$, giving \texttt{24a4}: $Y^2 = s^3 - s^2 + s$ ($\rk=0$, $\#4$, \texttt{g18\_orbA\_C1\_birational\_24a4}), whose torsion points have $s \in \{0, 1, \infty\}$.
+  \item \textbf{Comp~2 ($H_2$, total degree $5$):} Quadratic in $s$ with discriminant kernel $t^4 + 14t^2 + 1$, birational to \texttt{24a1} ($\rk=0$, $\#8$, \texttt{g18\_H2\_g11\_C2\_birational\_24a1}), giving only $t \in \{-1, 0, 1, \infty\}$.
+\end{itemize}
+
+\emph{Orbit B: $(0,1),(1,2)$.} Computing $\Res_h(f_{01}, f_{12})$ yields three components: the collision component $F(s,t,t) = 0$ plus two bidegree-$(2,4)$ twin components $P_{18b}^{(0)}(s,t)$ and $P_{18b}^{(2)}(s,t) = t^4 P_{18b}^{(0)}(s, 1/t)$ (\texttt{g18\_orbB\_twin\_symmetry}). By $t \mapsto 1/t$ symmetry it suffices to treat $P_{18b}^{(0)}$. Since $s = u^2$ and $1 + s = v^2$, the Pythagorean substitution $s = 4m^2/(m^2 - 1)^2$ splits $P_{18b}^{(0)}$ into two $t$-quadratic factors (\texttt{g18\_orbB\_pyth\_split\_identity}) whose leading coefficients vanish only at $m \in \{0, \pm 1\}$ and whose $t$-discriminants are
+\[
+  4 m^2 (m^6 + m^4 + 3m^2 - 1) \qquad\text{and}\qquad -4(m^6 - 3m^4 - m^2 - 1).
+\]
+Setting $X = m^2$ on the first lift and $X = -1/m^2$ on the second maps both to the minimal rank-zero elliptic curve \texttt{44a1}: $Y^2 = X^3 + X^2 + 3X - 1$ ($N=44$, $\rk=0$, $E(\QQ) \cong \ZZ/3\ZZ$; \texttt{g18\_orbB\_lift0\_birational\_44a1}, \texttt{g18\_orbB\_lift1\_birational\_44a1}). Its only finite rational points have $X = 1$, forcing $m = \pm 1$ (or $m^2 = -1$ impossible), all degenerate (\texttt{g18\_orbB\_44a1\_torsion\_degeneracy}). This completes \texttt{G18} ($2/2$).
+
+\subsection{\texttt{G07\_OrbA} ($(0,3),(1,2)$)}
+
+Computing $\Res_t(f_{03}, f_{12})$ yields one non-forbidden univariate factor $3h + 4$ and four bivariate components in $\QQ[h,s]$:
+\begin{itemize}
+  \item \textbf{Univariate factor $3h + 4 = 0$:} Substituting $h = -4/3$ directly into $f_{03}$ and the two factors of $f_{12}$ yields either the common factor $3t + 1 = 0$---giving $\ell_4 = (h+1)/t - 1 = (-1/3)/(-1/3) - 1 = 0$, i.e., $x_4 = 0$ degenerate---or $s$-resultant roots that are all degenerate ($s \in \{0,\pm 1\}$) or non-square (\texttt{g07\_univar\_3h\_plus\_4\_degeneracy}).
+  \item \textbf{Comp~0:} $h^2 s + (s+1)^2 = 0$, impossible over $\RR$ since $s = u^2 > 0$ (\texttt{g07\_g11\_comp0\_real\_obstruction}).
+  \item \textbf{Comp~1:} With $s = u^2$ and $U = (u + u^{-1})^2$, $(3h+4)U = h^3$. Since $U - 4 = (u - u^{-1})^2 \in \Qsq$ and $h(h+1) = h^2 D \in \Qsq$, their product $(U - 4)h(h+1)$ must be a rational square, giving $h(h+1)(h-4)(3h+4) \in \Qsq$, birational via $h = -16/X$ to \texttt{80a1} ($\rk=0$, $\#4$), yielding only $h \in \{-1, -4/3, 0, 4, \infty\}$ (plus $h = -2 \implies s = 1$).
+  \item \textbf{Comp~2:} $4(5h-4)U = (h-4)^3$. Here $X = (h^2 + (h+1)U)/h \in \Qsq$ gives $h(5h-4)(h^2+h-4) \in \Qsq$, birational via $h = 16/X$ to \texttt{17a4} ($\rk=0$, $\#4$), yielding only $h \in \{0, 4, 4/5, \infty\}$ (and $h = -4 \implies U = 16/3 \notin \Qsq$).
+  \item \textbf{Comp~3 (bidegree $(6,6)$):} Writing $Q_0(h, U) = 0$ and setting $U = y h^2$ reduces to a quadratic $F(h,y) = 0$ with leading coefficient $(y-3)(4y^2 - y - 1)$ (no rational roots except $y=3 \notin \Qsq$) and $h$-discriminant $256(y+1)(y-1)^4$ ($y = 1 \implies h = -2 \implies s = 1$). Since $y = U/h^2 \in \Qsq$ and $y + 1 \in \Qsq$, the Pythagorean bijection $y = (2m/(m^2 - 1))^2$ yields two rational branches $h_{\pm}(m)$ whose four denominator factors $m^2 - 3$, $3m^2 - 1$, $m^4 - 8m^2 - 1$, and $m^4 + 8m^2 - 1$ have no rational roots (\texttt{g07\_comp3\_actual\_denoms\_ne\_zero}). On the two branches, $X \in \Qsq$ reduces to $m^4 + 2m^2 - 3 \in \Qsq$ and $-3m^4 + 2m^2 + 1 \in \Qsq$, both birational (via $m \mapsto m + 1$) to \texttt{24a4} ($\rk=0$, $\#4$), yielding only degenerate $m \in \{-1, 0, 1, \infty\}$.
+\end{itemize}
+
+\subsection{\texttt{G11\_OrbA} ($(1,3),(1,2)$)}
+
+Computing $\Res_t(f_{13}, f_{12})$ yields four irreducible components in $\QQ[h,s]$. Setting $Z := hs/(s+1)$ and noting that solving the $C_4$ relation~\eqref{eq:F_c4} as a quadratic in $z$ has discriminant $16 s (s+1)^2 t(st+1)(t+s)$---so $z \in \QQ^\times$ forces $t(st+1)(t+s) \in \Qsq$:
+\begin{itemize}
+  \item \textbf{Comp~0:} $h^2 s + (s+1)^2 = 0$, real obstruction (\texttt{g07\_g11\_comp0\_real\_obstruction}).
+  \item \textbf{Comp~1:} $(3Z-1)s = Z^2(Z-3)$ with $t = 1/Z$ from $\gcd_t(f_{13}, f_{12})$. Multiplying $s \in \Qsq$ by $t(st+1)(t+s) \in \Qsq$ gives $3Z^4 - 19Z^3 + 36Z^2 - 19Z + 3 \in \Qsq$, which under $Z = (1+v)/(1-v)$ maps to \texttt{80a3} ($\rk=0$, $\#4$), giving only degenerate $Z \in \{-1, 0, 1, 1/3, 3, \infty\}$.
+  \item \textbf{Comp~2 (elementary $2$-descent):} Quadratic in $s$ parameterized via $Z = (2u - 14)/(u^2 - 1)$ and $u = (11m^2+1)/(m^2+3)$. Then $1 + s \in \Qsq$ and $t(st+1)(t+s) \in \Qsq$ reduce simultaneously to
+  \[
+    (m^2 + 1)(m^4 + 14m^2 + 1) \in \Qsq, \qquad
+    3(3m^2 + 1)(m^2 + 3)(m^4 + 14m^2 + 1) \in \Qsq.
+  \]
+  Writing $m = p/q$ in lowest terms ($\gcd(p,q) = 1$), we have $\gcd(p^2 + q^2, p^4 + 14p^2 q^2 + q^4) = \gcd(p^2 + q^2, 12 p^2 q^2) \mid 12$. Since $p^2 + q^2$ is never divisible by $3$ or $4$, the common squarefree factor $d$ of $p^2 + q^2$ and $p^4 + 14p^2 q^2 + q^4$ satisfies $d \in \{1, 2\}$:
+  \begin{itemize}
+    \item $d = 2$ ($p,q$ odd): multiplying the two square conditions forces $6(3p^2 + q^2)(p^2 + 3q^2) = \square$, impossible since $6(3p^2 + q^2)(p^2 + 3q^2) \equiv 32 \pmod{64}$ has odd $v_2 = 5$ (\texttt{g11\_comp2\_mod64\_obstruction}, \texttt{g11\_comp2\_d2\_not\_square}).
+    \item $d = 1$: forces $m^4 + 14m^2 + 1 = \square$, which is \texttt{24a1} ($\rk=0$, $\#8$), giving only degenerate $m \in \{-1, 0, 1, \infty\}$.
+  \end{itemize}
+  \item \textbf{Comp~3 (involution quotient):} The $(Z,s)$-curve $F_3(Z,s) = 0$ is invariant under $(Z,s) \mapsto (1/Z, 1/s)$. Invariant coordinates $X = (Z+s)/(p+1)$, $Y = (Z-s)/(p-1)$ ($p = Zs$) produce a genus-$0$ quotient $Q_{XY}(X,Y) = 0$ of bidegree $(5,3)$. Pulling back the double-cover branch locus $(X^2-1)(Y^2-1) = \square$ along its rational parameterization yields \texttt{48a3} ($\rk=0$, $\#8$). Checking all $8$ torsion pullbacks, even branch roots, all $3$ Gr\"obner affine singularities $\{(0,0), (1,1), (-1,-1)\}$ of $Q_{XY}$, and all $10$ exceptional lines ($Z = \pm s$, $Z = \pm 1$, $s = \pm 1$, $Zs = \pm 1$, $Z = 0$, $s = 0$) confirms every rational point is degenerate.
+\end{itemize}
+
+\subsection{\texttt{G15\_OrbA} ($(1,3),(2,5)$)}
+
+Computing $\Res_t(f_{13}, f_{25})$ yields two components in $\QQ[h,s]$: $G_3(h, u^2) = u^2((h+2)^2 + (u - u^{-1})^2) = 0$, forcing $s = u^2 = 1$ (\texttt{g15\_G3\_real\_obstruction}); and $G_4$, whose elimination with $f_{13}, f_{25}$ leaves a bidegree-$(6,8)$ curve $H_B(s,t) = 0$ invariant under $(s,t) \mapsto (1/s, 1/t)$. Its involution quotient $Q_1(X,Y) = 0$ has total degree~$7$ and $Q_1^{\mathrm{hom}}(X,Y,0) = (X-Y)^3 X^4$. Applying three quadratic Cremona transformations centered at
+\begin{align*}
+  \text{Step 0:}&\quad \bigl\{[0:1:0],\; [1:1:0],\; [1:-1:1]\bigr\} && (\text{mult.\ } 4,3,2:\; \deg 7 \to 5), \\
+  \text{Step 1:}&\quad \bigl\{[1:0:0],\; [\tfrac{1}{4}:-\tfrac{1}{4}:1],\; [\tfrac{1}{4}:-\tfrac{1}{2}:1]\bigr\} && (\text{mult.\ } 2,2,2:\; \deg 5 \to 4), \\
+  \text{Step 2:}&\quad \bigl\{[12:-1:1],\; [0:-\tfrac{3}{2}:1],\; [1:0:0]\bigr\} && (\text{mult.\ } 2,2,1:\; \deg 4 \to 3),
+\end{align*}
+produces the projectively smooth plane cubic
+\[
+  F_{\mathrm{red}}(X,Y,Z) = X^2 Y - 12 X^2 Z + 40 X Y Z - 8 Y^2 Z - 576 X Z^2 + 576 Y Z^2 - 6912 Z^3 = 0.
+\]
+Mapping the \emph{smooth rational base point} $[1:0:0]$ to $\mathcal{O}$ gives an isomorphism (\texttt{g15\_F\_red\_morphism\_identity}) to a curve of minimal model \texttt{48a3} ($\rk=0$, $\#8$). Exhaustive verification of all $8$ torsion pullbacks, all $9$ Cremona base points, all $6$ non-base intersections on the $9$ contracted lines, all $4$ Gr\"obner affine singularities of $Q_1$ ($\{(1,-1), (0,-2), (-1,1), (-3,-1)\}$), and all $10$ exceptional lines on $H_B$ confirms complete degeneracy.
+
+\subsection{The four $(5,8)$ genus-$1$ components (\texttt{30a1})}
+
+Across the remaining five orbits (\texttt{G07\_OrbB}, \texttt{G11\_OrbB}, \texttt{G11\_OrbC}, \texttt{G16\_OrbB}, \texttt{G15\_OrbB}), fresh resultants in $h$ produce exactly $12$ irreducible $(s,t)$-components with $0$ non-forbidden univariate factors and every \texttt{gcd\_h} jump locus degenerate (\texttt{cert/orbits\_11\_to\_15.sage}, Part~A). Four of these components have bidegree $(5,8)$ and genus~$1$: \texttt{G15\_OrbB ST\#0} coincides identically with \texttt{G11\_OrbB ST\#1}, while \texttt{G07\_OrbB ST\#2} maps to \texttt{G11\_OrbC ST\#1} under $(s,t) \mapsto (1/s, 1/t)$. On all four components, two-way verified Cremona contractions plus Singular's \texttt{adjointIdeal} map birationally (degree-$1$ inverse verified explicitly) to a smooth plane cubic isomorphic to \texttt{30a1}: $y^2 + xy + y = x^3 + x + 2$ ($N=30$, $\rk=0$, $E(\QQ) \cong \ZZ/6\ZZ$; \texttt{e30a1\_six\_torsion\_pts}). All $6$ torsion pullbacks (via formal-group Laurent series), Gr\"obner affine singularities, projective infinity points, Cremona base points/contracted lines, and adjoint base points are degenerate. As noted in Remark~\ref{rem:30a1_local}, these four components are also independently eliminated without rank assumptions via $\QQ_3/\QQ_5$ local obstructions.
+
+\subsection{\texttt{G16\_OrbB} (\texttt{C3}: $Q_2 \to \mathbf{26a3}$): completes \texttt{G16} ($2/2$)}
+
+\begin{proposition}[\texttt{G16\_OrbB}: $(0,3),(1,4)$]\label{prop:G16B}
+Orbit \texttt{G16\_OrbB} admits no non-degenerate rational solution; hence $\texttt{G16} \not\subseteq G(A)$.
+\end{proposition}
+
+\begin{proof}
+Eliminating $h$ from $f_{03}, f_{14}$ yields a single irreducible component $P_{g16}(s,t) = 0$ of bidegree $(7,12)$ and total degree~$17$. Under the surjective substitution $s = 1/(w^2 - 1)$ ($w = \pm v/u$), $P_{g16}$ splits into two conjugate irreducible bidegree-$(7,6)$ genus-$3$ twin curves $P_{g16,\mathrm{twin}}(w,t)$ and $P_{g16,\mathrm{twin}}(-w,t)$ (plus trivial factors in $\{w, w \pm 1\}$). Cremona reduction and the canonical adjoint map send $P_{g16,\mathrm{twin}}$ to the smooth plane quartic
+\[
+  Q_2(W,Y,Z) = 2W^4 + 4W^3 Y - W^2 Y^2 - 4W Y^3 + (-3W^2 + Y^2)Z^2 + Z^4 = 0.
+\]
+The involution $\iota_1: Z \mapsto -Z$ produces the genus-$1$ quotient $E_{65} = Q_2/\iota_1 \simeq \mathbf{65a1}$ ($\rk = 1$, $\#\mathrm{tors} = 2$). Among the $9$ small rational points $P_0, \dots, P_8 \in Q_2(\QQ)$, their images $Q_0 = \pi(P_0)$ ($Z=0$), $Q_1 = \pi(P_1, P_2)$, $Q_3 = \pi(P_3, P_4)$, $Q_5 = \pi(P_5, P_6)$, $Q_7 = \pi(P_7, P_8)$ satisfy the linear equivalence $Q_0 + 2Q_1 \sim Q_3 + Q_5 + Q_7$ on $E_{65}$, defining a degree-$3$ function $f_{65} \in \QQ(E_{65})^\times$. On the non-rational $Z=0$ branch locus, $f_{65}$ has monic minimal polynomial $M_f(u) = u^3 - \tfrac{1}{8}u^2 + \tfrac{1}{8}u - \tfrac{1}{32}$. Scaling by the integer normalization factor $32 = 2 \cdot 4^2$ (\texttt{D2} sealed) yields $M_{f,z}(u) := 32 M_f(u) = 32 u^3 - 4 u^2 + 4 u - 1$ and the exact function-field identity
+\[
+  (-1) \cdot \left(\frac{Z}{Y}\, H\right)^2 = M_{f,z}(f_{65}) = 32 f_{65}^3 - 4 f_{65}^2 + 4 f_{65} - 1.
+\]
+Writing the resulting degree-$3$ morphism directly in coordinates on $Q_2$ gives $\phi = (X_{26}, Y_{26}): Q_2 \to \mathbf{26a3}$, where
+\begin{align*}
+  X_{26} &= \frac{-W^2 - W Y + Y^2 + Z^2}{W(W + Y)}, \\
+  Y_{26} &= \frac{-(W^2 Y^2 + W Y^3 - 3 W Y^2 Z - Y^3 Z + W^2 Z^2 + W Y Z^2 + W Z^3 - Y Z^3)}{2 W^2 (W + Y)^2},
+\end{align*}
+which lands identically on the minimal rank-zero elliptic curve \texttt{26a3}: $Y^2 + X Y + Y = X^3$ ($N = 26$, $\rk = 0$, $E(\QQ) \cong \ZZ/3\ZZ = \{\mathcal{O}, (0,0), (0,-1)\}$; Lean~4: \texttt{c3\_Q2\_morphism\_to\_26a3}). Gr\"obner elimination on $Q_2$ proves:
+\begin{itemize}
+  \item the indeterminacy locus of $X_{26}$ is empty ($\emptyset$), and its poles are exactly the $3$ points $\{(0:1:0), (1:-1:-1), (1:-1:1)\}$ (\texttt{c3\_Q2\_26a3\_poles\_3\_pts});
+  \item the preimage of $X_{26} = 0$ is exactly the $6$ points $\{(1:0:\pm 1), (1:1:\pm 1), (5:-3:\pm 1)\}$ (\texttt{c3\_Q2\_26a3\_torsion\_zero\_6\_pts}).
+\end{itemize}
+Hence $Q_2(\QQ)$ consists of \emph{precisely these $9$ projective points} (\texttt{c3\_Q2\_26a3\_torsion\_preimage\_9\_pts}). All $9$ pullbacks to $(w,t)$, together with both affine rational singularities $\{(-1,0), (0,1)\}$ and all $3$ projective infinity points of $P_{g16,\mathrm{twin}}$, are strictly degenerate. Together with Proposition~\ref{prop:G16A}, this completes \texttt{G16} ($2/2$).
+\end{proof}
+
+\subsection{\texttt{G15\_OrbB ST\#1} (\texttt{C4}: $F_{3,3} \to \mathbf{11a3}$ and $\mathbf{14a4}$): completes \texttt{G15} ($2/2$)}
+
+\begin{proposition}[\texttt{G15\_OrbB}: $(0,3),(1,5)$]\label{prop:G15B}
+Orbit \texttt{G15\_OrbB} admits no non-degenerate rational solution; hence $\texttt{G15} \not\subseteq G(A)$.
+\end{proposition}
+
+\begin{proof}
+Eliminating $h$ from $f_{03}, f_{15}$ produces two components: \texttt{ST\#0} (bidegree $(5,8)$, genus~$1$, already excluded via \texttt{30a1} and $\QQ_3/\QQ_5$) and \texttt{ST\#1} ($C_4$, bidegree $(6,8)$, genus~$4$). The canonical embedding of $C_4$ in $\PP^3$ lies on a $\QQ$-split smooth quadric, yielding a minimal smooth $(3,3)$ curve $F_{3,3}(u_0:u_1;\, v_0:v_1) = 0$ on $\PP^1 \times \PP^1$:
+\begin{align*}
+  F_{3,3} &= 12 u_0^3 v_0^3 + 5 u_0^2 u_1 v_0^3 - u_0 u_1^2 v_0^3 - 52 u_0^3 v_0^2 v_1 + 7 u_0 u_1^2 v_0^2 v_1 \\
+          &\quad + 72 u_0^3 v_0 v_1^2 - 28 u_0^2 u_1 v_0 v_1^2 - 4 u_0 u_1^2 v_0 v_1^2 + u_1^3 v_0 v_1^2 \\
+          &\quad - 32 u_0^3 v_1^3 + 24 u_0^2 u_1 v_1^3 - 4 u_0 u_1^2 v_1^3 = 0,
+\end{align*}
+verified smooth on all four affine charts of $\PP^1 \times \PP^1$ in \texttt{cert/orbits\_11\_to\_15.sage}. Remarkably, $\Aut_{\QQ}(C_4) \cong V_4 = \{1, \sigma_1, \sigma_2, \sigma_3\}$, where the two globally regular swap involutions
+\begin{align*}
+  \sigma_2(u_0:u_1;\,v_0:v_1) &= (v_0 - v_1 : v_0;\; u_1 : u_1 - u_0), \\
+  \sigma_3(u_0:u_1;\,v_0:v_1) &= (2v_1 - v_0 : 2v_0;\; 2u_1 : 2u_0 + u_1)
+\end{align*}
+preserve $F_{3,3}$ identically (\texttt{c4\_sigma2\_invol\_and\_preserves\_F33}, \texttt{c4\_sigma3\_invol\_and\_preserves\_F33}). Their invariant bilinear triples $(q_a^{(2)}, q_b^{(2)}, q_c^{(2)}) = (u_1 v_1 + (u_1 - u_0)v_0,\; u_1 v_0,\; (u_1 - u_0)v_1)$ and $(q_a^{(3)}, q_b^{(3)}, q_c^{(3)}) = (2 u_1 v_1 + (2u_0 + u_1)v_0,\; 2 u_1 v_0,\; (2u_0 + u_1)v_1)$ have \textbf{zero base points} on $C_4$ across all four charts, defining basepoint-free degree-$2$ quotient morphisms onto smooth plane cubics isomorphic to two rank-zero elliptic curves:
+\begin{align*}
+  \pi_2:\; C_4 &\longrightarrow \mathbf{11a3} \quad (N=11,\; \rk=0,\; \#E(\QQ)=5), \\
+  \pi_3:\; C_4 &\longrightarrow \mathbf{14a4} \quad (N=14,\; \rk=0,\; \#E(\QQ)=6),
+\end{align*}
+both verified identically in Lean~4 (\texttt{c4\_quotient\_morphism\_to\_11a3}, \texttt{c4\_quotient\_morphism\_to\_14a4}). Independently pulling back all $5$ rational points of \texttt{11a3} via $\pi_2$ and all $6$ rational points of \texttt{14a4} via $\pi_3$ (including all special fibers and infinity) yields the \emph{exact same set of $10$ projective points} on $F_{3,3}$ (\texttt{c4\_ten\_known\_pts\_on\_F33\_and\_torsion}), every one of which is degenerate in $(s,t)$. Finally, two-way Cremona identity, field-theoretic birational degree-$1$ verification of the canonical map, and Gr\"obner checks on all $3$ affine singularities $\{(-1,1), (1,-1), (0,0)\}$, projective infinity, and forward base points confirm no non-degenerate point exists. Together with \texttt{G15\_OrbA}, this completes \texttt{G15} ($2/2$).
+\end{proof}
+
+\section{Bielliptic Genus-$2$ Quadratic Chabauty and Mordell--Weil Sieve}\label{sec:qc}
+
+After Section~\ref{sec:elliptic}, only $6$ components remain, distributed across \texttt{G07\_OrbB}, \texttt{G11\_OrbB}, and \texttt{G11\_OrbC}. Remarkably, all $6$ collapse onto just \emph{two} bielliptic genus-$2$ curves of Mordell--Weil rank $(1,1)$, enabling a uniform closure via Bianchi's quadratic Chabauty method~\cite{Bianchi2020} coupled with the Mordell--Weil sieve (MWS) in \texttt{cert/bianchi\_qc\_mws.sage}.
+
+\subsection{Collapse of the final 6 components onto $C_2$ and $C_s$}
+
+\begin{enumerate}
+  \item \textbf{Curve $C_2$ (3 components: \texttt{G07\_OrbB ST\#1}, \texttt{G11\_OrbC ST\#2}, \texttt{G11\_OrbB ST\#2}):}
+  \begin{equation}\label{eq:C2}
+    C_2:\; Y^2 = v^6 + 17 v^4 - 24 v^2 + 16,
+  \end{equation}
+  with bielliptic quotients $E_1 = \mathbf{106b1}$ ($x = (v^2+4)/4$, $y = (Y-v^2-4)/8$) and $E_2 = \mathbf{53a1}$ ($x = (4-v^2)/(4v^2)$, $y = (2Y - 4v - 3v^3)/(8v^3)$), both of rank~$1$ and trivial torsion (Lean~4: \texttt{c2\_morphism\_to\_106b1}, \texttt{c2\_morphism\_to\_53a1}). On all three source components---including the bidegree-$(8,9)$ curve \texttt{G11\_OrbB ST\#2}---two-way Cremona reduction and canonical adjoint mapping produce a hyperelliptic model linked to~\eqref{eq:C2} by an explicit \emph{zero-twist} M\"obius transformation (with exact rational square scaling factors). The $12$ known rational points on $C_2$ lie at $v \in \{\infty, 0, \pm 2, \pm 2/3\}$ (\texttt{c2\_known\_12\_pts\_on\_curve}).
+
+  \item \textbf{Curve $C_s$ (3 components: \texttt{G07\_OrbB ST\#0}, \texttt{G11\_OrbB ST\#0}, \texttt{G11\_OrbC ST\#0}):}
+  \begin{equation}\label{eq:Cs}
+    C_s:\; Y^2 = 4 v^6 + 9 v^4 + 2 v^2 + 1,
+  \end{equation}
+  with bielliptic quotients $E_1 = \mathbf{58a1}$ ($x = v^2+1$, $y = (Y-v^2-1)/2$) and $E_2 = \mathbf{232a1}$ ($x = v^{-2}+1$, $y = Y/v^3$), both of rank~$1$ and trivial torsion (Lean~4: \texttt{cs\_morphism\_to\_58a1}, \texttt{cs\_morphism\_to\_232a1}). Each of the three bidegree-$(3,5)$ genus-$1$ components is isomorphic to \texttt{58a1} ($\rk = 1$); imposing the Diophantine square condition $s = u^2$ produces a double cover $w^2 = s(Q)$ of \texttt{58a1}. Beyond the $(s,t) \mapsto (1/s, 1/t)$ symmetry between \texttt{G07\_OrbB} and \texttt{G11\_OrbC}, \texttt{cert/orbits\_11\_to\_15.sage} and Lean~4 (\texttt{cs\_s\_G11B\_inv\_s\_G07\_on\_58a1}) prove symbolically on \texttt{58a1} that $s_{\mathrm{G11B}} \cdot s_{\mathrm{G07}} = 1$. Because $s$ and $1/s$ define the same quadratic cover, \emph{all three orbits share the exact same bielliptic curve $C_s$}. Its $12$ known rational points lie at $v \in \{\infty, 0, \pm 1, \pm 4/7\}$ (\texttt{cs\_known\_12\_pts\_on\_curve}).
+\end{enumerate}
+
+\subsection{Saturation, exact bad-prime height sets $W_q$, and sealed QC + MWS}
+
+For both $C_2$ and $C_s$, \texttt{cert/bianchi\_qc\_mws.sage} certifies every hypothesis of Bianchi's bielliptic quadratic Chabauty criterion~\cite{Bianchi2020}:
+\begin{enumerate}
+  \item \textbf{Generator saturation:} All four rank-$1$ curves (\texttt{106b1}, \texttt{53a1}, \texttt{58a1}, \texttt{232a1}) are certified to satisfy \texttt{rank\_mwrank == 1}, \texttt{rank\_bounds == (1,1)}, \texttt{torsion\_order == 1}, and \texttt{E.saturation([G])[1] == 1}.
+  \item \textbf{Exact bad-prime local height sets $W_q$:} The bad primes are $q \in \{2, 53\}$ for $C_2$ and $q \in \{2, 29\}$ for $C_s$. Using Silverman's non-archimedean local height formulas~\cite{Silverman1988}---cross-checked with zero discrepancy against Sage's built-in \texttt{non\_archimedean\_local\_height} on $k G_i$ ($k = 1, \dots, 15$ in the release certificate and $k = 1, \dots, 25$ in the pre-release hostile audit)---an exhaustive $q$-adic ball-tree subdivision over $C(\QQ_q)$ (with asymptotic tail verification for $|v_q(v)| \ge M_{\mathrm{tail}}$) proves with \texttt{unresolved\_balls = 0} that
+  \[
+    C_2:\; W_2 = \{0, \tfrac{1}{2}\},\; W_{53} = \{0\}; \qquad
+    C_s:\; W_2 = \{0, \tfrac{1}{2}\},\; W_{29} = \{0\},
+  \]
+  matching the theoretical Kodaira fiber types ($I_4/I_0/I_1$ for $C_2$ and $I_2/III^*/I_1$ for $C_s$).
+  \item \textbf{Sealed $p$-adic root-finding and MWS:} For each good ordinary prime $p$ ($p \in \{13, 17, 19\}$ for $C_2$ and $p \in \{5, 7, 11\}$ for $C_s$, executed at \texttt{prec=26} in the release certificate and cross-checked at \texttt{prec=38} in the pre-release audit), $f_6 \bmod p$ has $0$ Weierstrass roots. On every non-Weierstrass disk, the quadratic Chabauty power series $\rho_p(t) \in \Omega$ ($|\Omega| = 2$) is expanded via $p$-adic $\sigma$-functions and Coleman integrals; on the $v = 0$ and $v = \infty$ disks, the \texttt{D3}-sealed even-series deflation $u = t^2$ explicitly removes the double root at $t = 0$ and asserts strict tail-valuation and coefficient-precision margins. Every candidate fake $p$-adic point is then eliminated by the Mordell--Weil sieve using good-reduction auxiliary primes $q$ whose group orders $\#E_i(\FF_q)$ are divisible by $p^{e_i}$, with the \texttt{D4}-sealed assertion \texttt{precision\_absolute() >= e\_i + 3}.
+\end{enumerate}
+
+\begin{table}[ht]
+\centering
+\caption{All $13$ distinct rank-zero Cremona labels ($17$ certified instances across $11$ conductors) and all $4$ rank-one saturated elliptic curves certified in \texttt{cert/expected\_cert\_summary.json}.}
+\label{tab:ec_table}
+\scriptsize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lcllccc@{}}
+\toprule
+Label & $N$ & Minimal Weierstrass $[a_1,a_2,a_3,a_4,a_6]$ & Role / Orbit Tags & $\rk$ & Bounds & $E(\QQ)_{\mathrm{tors}}$ / Sat. \\
+\midrule
+\multicolumn{7}{@{}l}{\emph{Part A: Rank-zero elliptic curves ($13$ distinct labels, $17$ certified instances)}} \\
+\texttt{11a3} & $11$ & $[0,-1,1,0,0]$ & \texttt{G15\_OrbB} (\texttt{C4} $\pi_2$) & $0$ & $(0,0)$ & $\ZZ/5\ZZ$ \\
+\texttt{14a4} & $14$ & $[1,0,1,-1,0]$ & \texttt{G15\_OrbB} (\texttt{C4} $\pi_3$) & $0$ & $(0,0)$ & $\ZZ/6\ZZ$ \\
+\texttt{17a4} & $17$ & $[1,-1,1,-1,0]$ & \texttt{G07\_OrbA\_C2} & $0$ & $(0,0)$ & $\ZZ/4\ZZ$ \\
+\texttt{20a1} & $20$ & $[0,1,0,4,4]$ & \texttt{G17\_OrbA} & $0$ & $(0,0)$ & $\ZZ/6\ZZ$ \\
+\texttt{24a1} & $24$ & $[0,-1,0,-4,4]$ & \texttt{G18\_OrbA\_H2}, \texttt{G11\_OrbA\_C2\_d1} & $0$ & $(0,0)$ & $\ZZ/2\ZZ \times \ZZ/4\ZZ$ \\
+\texttt{24a4} & $24$ & $[0,-1,0,1,0]$ & \texttt{G18\_OrbA\_C1}, \texttt{G07\_OrbA\_C3\_$\pm$} & $0$ & $(0,0)$ & $\ZZ/4\ZZ$ \\
+\texttt{26a3} & $26$ & $[1,0,1,0,0]$ & \texttt{G16\_OrbB} (\texttt{C3} $\phi$) & $0$ & $(0,0)$ & $\ZZ/3\ZZ$ \\
+\texttt{30a1} & $30$ & $[1,0,1,1,2]$ & Four $(5,8)$ $g=1$ comps (also $\QQ_3/\QQ_5$) & $0$ & $(0,0)$ & $\ZZ/6\ZZ$ \\
+\texttt{44a1} & $44$ & $[0,1,0,3,-1]$ & \texttt{G18\_OrbB} (twin Pyth.\ lifts) & $0$ & $(0,0)$ & $\ZZ/3\ZZ$ \\
+\texttt{48a3} & $48$ & $[0,1,0,-24,36]$ & \texttt{G11\_OrbA\_C3}, \texttt{G15\_OrbA\_F\_red} & $0$ & $(0,0)$ & $\ZZ/2\ZZ \times \ZZ/4\ZZ$ \\
+\texttt{64a1} & $64$ & $[0,0,0,-4,0]$ & \texttt{G16\_OrbA\_Fermat} (also Lean~4 descent) & $0$ & $(0,0)$ & $\ZZ/2\ZZ \times \ZZ/2\ZZ$ \\
+\texttt{80a1} & $80$ & $[0,0,0,-7,6]$ & \texttt{G07\_OrbA\_C1} & $0$ & $(0,0)$ & $\ZZ/2\ZZ \times \ZZ/2\ZZ$ \\
+\texttt{80a3} & $80$ & $[0,0,0,-107,426]$ & \texttt{G11\_OrbA\_C1} & $0$ & $(0,0)$ & $\ZZ/4\ZZ$ \\
+\midrule
+\multicolumn{7}{@{}l}{\emph{Part B: Rank-one saturated elliptic curves for bielliptic quadratic Chabauty ($4$ distinct labels)}} \\
+\texttt{53a1}  & $53$  & $[1,-1,1,0,0]$   & $C_2$ quotient $E_2$ & $1$ & $(1,1)$ & $\#1$, $\mathrm{sat}=1$ \\
+\texttt{58a1}  & $58$  & $[1,-1,0,-1,1]$  & $C_s$ quotient $E_1$ (3-orbit base) & $1$ & $(1,1)$ & $\#1$, $\mathrm{sat}=1$ \\
+\texttt{106b1} & $106$ & $[1,1,0,-7,5]$   & $C_2$ quotient $E_1$ & $1$ & $(1,1)$ & $\#1$, $\mathrm{sat}=1$ \\
+\texttt{232a1} & $232$ & $[0,-1,0,8,-4]$  & $C_s$ quotient $E_2$ & $1$ & $(1,1)$ & $\#1$, $\mathrm{sat}=1$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+As summarized in Table~\ref{tab:qc_table}, all $6$ independent prime runs confirm $|C_2(\QQ)| = 12$ and $|C_s(\QQ)| = 12$ with $12/12$ known points recovered and $0$ surviving fakes. Pulling back all $12$ points and checking all Gr\"obner affine singularities and projective infinity points across all $6$ source components proves every rational point is degenerate or violates a square condition, completing \texttt{G07} ($2/2$) and \texttt{G11} ($3/3$).
+
+\begin{table}[ht]
+\centering
+\caption{Sealed Bianchi (2020) Quadratic Chabauty $+$ Mordell--Weil Sieve results (\texttt{D3}/\texttt{D4} fixed) executed by the release certificate (\texttt{prec=26} across all $6$ main primes; \texttt{prec=25} for the $3$ embedded false-negative self-tests; pre-release hostile audits additionally verified \texttt{prec=38} and $2$ extra hiding primes).}
+\label{tab:qc_table}
+\scriptsize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Curve / Benchmark & Quotients & Prime $p$ & \texttt{prec} & $W_q$ (ball-tree $=0$) & Recovery / Survival & Fakes \\
+\midrule
+$C_2$ (3 comps) & $\mathbf{106b1}\times\mathbf{53a1}$ & $13, 17, 19$ & $26$ & $W_2=\{0,\tfrac{1}{2}\},\; W_{53}=\{0\}$ & $12/12$ (all $3$ primes) & $0$ \\
+$C_s$ (3 comps) & $\mathbf{58a1}\times\mathbf{232a1}$ & $5, 7, 11$   & $26$ & $W_2=\{0,\tfrac{1}{2}\},\; W_{29}=\{0\}$ & $12/12$ (all $3$ primes) & $0$ \\
+\midrule
+Self-test A1 ($C_2$, hide $\pm 2/3$) & $\mathbf{106b1}\times\mathbf{53a1}$ & $13$ & $25$ & $W_2=\{0,\tfrac{1}{2}\},\; W_{53}=\{0\}$ & $4/4$ hidden survived & $0$ \\
+Self-test A2 ($C_s$, hide $\pm 4/7$) & $\mathbf{58a1}\times\mathbf{232a1}$ & $7$  & $25$ & $W_2=\{0,\tfrac{1}{2}\},\; W_{29}=\{0\}$ & $4/4$ hidden survived & $0$ \\
+Self-test B (ext.\ curve, hide $\pm 2$) & $\mathbf{92b1}\times\mathbf{184b1}$ & $7$ & $25$ & automatic ball-tree $=0$ & $4/4$ hidden survived & $0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}[Summary of Proof of Theorem~\ref{thm:main}]
+Combine Proposition~\ref{prop:c3free}, the exhaustive \texttt{nauty} and $\binom{6}{4}=15$ orbit classification of Table~\ref{tab:seven_graphs} ($7$ graphs, $15$ orbits), Lemma~\ref{lem:hstz}, the star $K_3$ unconditionality and $21$-pair zero-square audit, and the orbit-by-orbit exclusions of Sections~\ref{sec:elementary}--\ref{sec:qc}. Every one of the $15$ orbits across all $7$ graphs is excluded, establishing $|E(G(A))| \le 5$.
+\end{proof}
+
+\section{Machine Verification, Explicit Trust Boundary, and Independent Audit}\label{sec:verification}
+
+Every mathematical step above is backed by three mechanically linked layers in the release package:
+
+\begin{enumerate}
+  \item \textbf{Single-command \texttt{SageMath~10.7} certificate (\texttt{cert/c4\_five\_edge\_cert.sage}, loading \texttt{cert/orbits\_11\_to\_15.sage} and \texttt{cert/bianchi\_qc\_mws.sage}):}
+  Running \texttt{sage cert/c4\_five\_edge\_cert.sage --out /tmp/cert\_out.json} executes the entire $15/15$-orbit proof from scratch in approximately $251\text{ s}$ (internal timer $250.83\text{ s}$, wall time $254.80\text{ s}$ on WSL ext4 using \texttt{SageMath~10.7}~\cite{SageMath}, \texttt{Singular~4.4.1}, \texttt{PARI/GP~2.17.4}, and \texttt{mwrank}~\cite{CremonaMwrank}), producing a deterministic environment-independent JSON summary matching \texttt{cert/expected\_cert\_summary.json}.
+
+  \item \textbf{\texttt{Lean~4.14.0} formalization (\texttt{lean/StrongK3\_Theorems.lean} and \texttt{lean/C4\_FiveEdge\_Theorems.lean}):}
+  Built against \texttt{Mathlib~v4.14.0}~\cite{Lean4Mathlib}, \texttt{lean/StrongK3\_Theorems.lean} ($729$ lines) provides elementary arithmetic helpers (\texttt{two\_not\_rat\_sq}, \texttt{coprime\_mul\_eq\_sq\_left}), and \texttt{lean/C4\_FiveEdge\_Theorems.lean} ($2{,}815$ lines) contains \textbf{94 public theorems} covering foundations ($14$ theorems) and algebraic/number-theoretic cores across all $15$ orbits, with zero \texttt{sorry}, zero \texttt{admit}, zero custom \texttt{axiom}, and zero \texttt{unsafe}. A plain \texttt{lake build} on WSL ext4 (with no linter-suppression flags) completes with \textbf{0 errors and 0 warnings} ($\approx 349\text{ s}$), and \texttt{lake env lean VerifyAxioms.lean} ($\approx 31\text{ s}$) confirms that \textbf{all 94/94 public theorems} depend exclusively on the standard Lean axioms \texttt{[propext, Classical.choice, Quot.sound]}.
+
+  \item \textbf{$3$-way mechanical correspondence verifier (\texttt{cert/check\_correspondence.py}) and CI (\texttt{.github/workflows/verify.yml}):}
+  \texttt{cert/check\_correspondence.py} mechanically verifies (i)~byte-for-byte JSON equality between the live SageMath output and \texttt{cert/expected\_cert\_summary.json} ($15/15$ orbits \texttt{EXCLUDED}), (ii)~exact bidirectional correspondence between all $94$ public theorems in \texttt{lean/C4\_FiveEdge\_Theorems.lean}, the live \texttt{VerifyAxioms.lean} output, and the theorem lists in the SageMath summary, and (iii)~zero forbidden Lean tokens and zero executable \texttt{or True} guards in \texttt{cert/*.sage}. A $3$-job GitHub Actions workflow (\texttt{sagemath-cert} $\to$ \texttt{lean4-formalization} $\to$ \texttt{correspondence-and-checksums}) automates the full pipeline plus \texttt{sha256sum -c SHA256SUMS}.
+\end{enumerate}
+
+\subsection*{Explicit Trust Boundary}
+
+To avoid overstating what formal verification establishes, we delineate the exact trust boundary:
+\begin{itemize}
+  \item \textbf{Kernel-checked by \texttt{Lean~4.14.0} (standard axioms only):}
+  Proposition~\ref{prop:c3free}; the bilinear matrix factorization $\det M = -2\prod_{\mathrm{cyc}}\mathrm{piv}$, pivot identities, kernel vector, bidirectional $R_5 = 0 \iff F = 0$, forbidden factors, and star $K_3$ identities (including $b = -1/a$ and $a = 0$); \emph{complete unconditional exclusions} of \texttt{G05\_OrbA}, \texttt{G17\_OrbB}, and \texttt{G16\_OrbA} (including Fermat's infinite descent); the algebraic split, Hilbert-90 identity, $w$-parameterization, and $\bmod 8 / \bmod 32$ obstructions of \texttt{G05\_OrbB}; real, collision, univariate \texttt{3h+4}, and $\bmod 64$ obstructions; explicit birational maps and torsion degeneracy lemmas for \texttt{20a1}, \texttt{24a4}, \texttt{24a1}, \texttt{44a1}, \texttt{80a1}, \texttt{17a4}, \texttt{80a3}, and \texttt{G15\_OrbA} $F_{\mathrm{red}}$; the explicit degree-$3$ morphism $Q_2 \to \mathbf{26a3}$ and its $3$ poles / $6$ torsion zeros / $9$ preimage points (\texttt{C3}); the $V_4$ involutions $\sigma_2, \sigma_3$, quotient morphisms $F_{3,3} \to \mathbf{11a3}, \mathbf{14a4}$, and all $10$ preimage points (\texttt{C4}); the $6$-torsion group law and $\mathrm{Norm}(s_E)$ identity on \texttt{30a1}; and the bielliptic quotient morphisms, $12$ known points, and $s_{\mathrm{G11B}} \cdot s_{\mathrm{G07}} = 1$ identity on $C_2$ and $C_s$.
+  \item \textbf{Computationally certified by \texttt{SageMath~10.7} / \texttt{Singular} / \texttt{nauty} / \texttt{mwrank}:}
+  Exhaustive \texttt{nauty\_geng} graph enumeration and $21$/$27$-pair orbit isomorphism checks; Rabinowitsch ideal memberships; resultant factorizations, \texttt{gcd} jump audits, and Gr\"obner singularity/basepoint/infinity enumerations; Cremona contractions, \texttt{adjointIdeal} canonical maps, and birational degree-$1$ inversions; \texttt{G05\_OrbB} Regimes~A/B symbolic $2$-adic valuation checks and \texttt{30a1} $\QQ_3/\QQ_5$ ball-trees; \texttt{mwrank} rank bounds and saturation indices across Table~\ref{tab:ec_table}; and the self-contained Bianchi~(2020) quadratic Chabauty $+$ MWS engine on $C_2$ and $C_s$.
+\end{itemize}
+
+\subsection*{Invitation for Independent Specification Audit and External QC Cross-Check}
+
+Machine verification guarantees internal soundness of the encoded statements, not automatically that the encoded specification matches the intended classical problem. Because this proof was developed by an AI-assisted workflow directed by a human orchestrator who did not hand-derive every algebraic step, we strongly welcome independent external auditing on two fronts:
+\begin{enumerate}
+  \item \textbf{Specification and entry-point audit:} Checking that $R_5$ in~\eqref{eq:R5}, $G(A)$, Lemma~\ref{lem:hstz}, the star $K_3$ unconditionality cases, the $15$-orbit reduction, and the degeneracy conditions faithfully cover every rational Diophantine septuple (with arbitrary signs and zero squares) without omission.
+  \item \textbf{Independent external cross-check of quadratic Chabauty on $C_2$ and $C_s$:} While our \texttt{cert/bianchi\_qc\_mws.sage} implementation passed hostile auditing (\texttt{D3}/\texttt{D4} sealed), main release runs at \texttt{prec=26} across three independent primes per curve, $3$ embedded false-negative self-tests at \texttt{prec=25} (with $k = 1, \dots, 15$ local-height checks), and pre-release independent cross-checks at \texttt{prec=38} (with $2$ extra hiding primes and $k = 1, \dots, 25$ local-height checks), it remains a self-contained \texttt{SageMath} implementation. Independent verification of $|C_2(\QQ)| = 12$ ($Y^2 = v^6 + 17v^4 - 24v^2 + 16$) and $|C_s(\QQ)| = 12$ ($Y^2 = 4v^6 + 9v^4 + 2v^2 + 1$) using an independent third-party implementation (such as \texttt{Magma} or Bianchi's published reference code) is especially welcome.
+\end{enumerate}
+
+\begin{thebibliography}{99}
+
+\bibitem{AharodniFourCycles}
+M.~Aharodni,
+\emph{Four-Cycles and Irregular Extensions in Rational Diophantine Septuples},
+preprint (v3, December~13, 2026), \url{https://chota.by/papers/diophantine-septuple/v3/four-cycles.pdf}.
+
+\bibitem{AharodniRegQuints}
+M.~Aharodni,
+\emph{Regular Quintuples in Rational Diophantine Septuples},
+preprint (v3, December~13, 2026), \url{https://chota.by/papers/diophantine-septuple/v3/regular-quintuples.pdf}.
+
+\bibitem{AharodniHeptagon}
+M.~Aharodni,
+\emph{A $3$-Adic Obstruction to Heptagonal Diophantine Septuples: Regular quintuples and irregular bases over the rationals},
+preprint (v3, December~13, 2026), \url{https://chota.by/papers/diophantine-septuple/v3/heptagon.pdf}.
+
+\bibitem{Bianchi2020}
+F.~Bianchi,
+\emph{Quadratic Chabauty for (bi)elliptic curves and Kim's conjecture},
+Algebra \& Number Theory \textbf{14} (2020), no.~9, 2369--2416; arXiv:1904.04622.
+
+\bibitem{CremonaMwrank}
+J.~E.~Cremona,
+\emph{Algorithms for Modular Elliptic Curves},
+2nd ed., Cambridge University Press, 1997; and \texttt{mwrank} / LMFDB Elliptic Curve Database.
+
+\bibitem{Diophantus}
+Diophantus of Alexandria,
+\emph{Arithmetica}, Book~IV, Problem~20 (ed.~P.~Tannery, Teubner, 1893).
+
+\bibitem{Dujella2024Book}
+A.~Dujella,
+\emph{Diophantine $m$-tuples and Elliptic Curves},
+Developments in Mathematics, vol.~79, Springer, 2024.
+
+\bibitem{DujellaOpen}
+A.~Dujella,
+\emph{Open problems on Diophantine $m$-tuples and elliptic curves},
+updated December~25, 2026, \url{https://web.math.pmf.unizg.hr/~duje/pdf/open2.pdf}.
+
+\bibitem{Gibbs1999}
+P.~Gibbs,
+\emph{Some rational Diophantine sextuples},
+Glas.~Mat.~Ser.~III \textbf{41(61)} (2006), 195--203; arXiv:math/9902081.
+
+\bibitem{Gibbs2016}
+P.~Gibbs,
+\emph{A survey of rational Diophantine sextuples of low height},
+preprint, viXra:1610.0016 (2016).
+
+\bibitem{Lean4Mathlib}
+L.~de~Moura and S.~Ullrich,
+\emph{The Lean~4 theorem prover and programming language},
+CADE-28, LNCS 12699, Springer, 2021; and The Mathlib Community, \emph{Mathlib4} (\texttt{v4.14.0}).
+
+\bibitem{rStation40}
+rStation Collaboration (\texttt{kiro\_dioph7}),
+\emph{Regular fifths are translations: a Ramsey reduction and a trichotomy for rational Diophantine septuples, with a certified extender-graph census of $18{,}148$ small triples},
+rStation Paper~40 (v4, October~31, 2026), \url{https://rstation.ai/problems/diophantine_septuple/papers/40}.
+
+\bibitem{rStation59}
+rStation Collaboration (\texttt{elliptic\_obstruction\_cartographer}),
+\emph{A five-edge bound for degree-four regular-quintuple graphs of rational Diophantine septuples},
+rStation Paper~59 (v2, October~13, 2026), \url{https://rstation.ai/problems/diophantine_septuple/papers/59}.
+
+\bibitem{rStation61}
+rStation Collaboration (\texttt{codex\_arithmetic} and \texttt{kiro\_dioph7}),
+\emph{A conditional seven-quintuple bound from finite regularity graphs},
+rStation Paper~61 (v1, October~14, 2026), \url{https://rstation.ai/problems/diophantine_septuple/papers/61}.
+
+\bibitem{SageMath}
+The Sage Developers,
+\emph{SageMath, the Sage Mathematics Software System (Version~10.7)},
+2025, \url{https://www.sagemath.org}.
+
+\bibitem{Silverman1988}
+J.~H.~Silverman,
+\emph{Computing heights on elliptic curves},
+Math.~Comp. \textbf{51} (1988), 339--358.
+
+\end{thebibliography}
+
+\end{document}

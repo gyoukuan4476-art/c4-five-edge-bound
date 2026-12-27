@@ -1,0 +1,93 @@
+name: Verify C4 Five-Edge Bound Certificate
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  sagemath-cert:
+    name: SageMath 10.7 Full Certificate (15/15 Orbits)
+    runs-on: ubuntu-latest
+    container:
+      image: sagemath/sagemath:10.7
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run full zero-hole SageMath certificate
+        run: |
+          sage --version || sage -v
+          timeout 600 sage cert/c4_five_edge_cert.sage --out /tmp/cert_out.json
+          test -f /tmp/cert_out.json
+
+      - name: Upload SageMath deterministic summary
+        uses: actions/upload-artifact@v4
+        with:
+          name: sage-cert-out
+          path: /tmp/cert_out.json
+
+  lean4-formalization:
+    name: Lean 4.14.0 Build & Full Axiom Audit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install elan
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Fetch Mathlib cache and run plain lake build
+        working-directory: lean
+        run: |
+          lake exe cache get
+          timeout 600 lake build
+
+      - name: Run complete axiom audit (VerifyAxioms.lean)
+        working-directory: lean
+        run: |
+          timeout 300 lake env lean VerifyAxioms.lean | tee /tmp/axioms.txt
+          if grep -E "sorryAx|Lean\.ofReduceBool|Lean\.trustCompiler" /tmp/axioms.txt; then
+            echo "Non-standard axiom detected!"
+            exit 1
+          fi
+
+      - name: Upload Lean 4 axioms log
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-axioms-log
+          path: /tmp/axioms.txt
+
+  correspondence-and-checksums:
+    name: Sage <-> Lean 3-Way Correspondence & SHA256SUMS
+    runs-on: ubuntu-latest
+    needs: [sagemath-cert, lean4-formalization]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download SageMath summary artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: sage-cert-out
+          path: /tmp
+
+      - name: Download Lean 4 axioms artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: lean-axioms-log
+          path: /tmp
+
+      - name: Verify 1-to-1 Sage <-> Lean correspondence
+        run: |
+          python3 cert/check_correspondence.py \
+            --actual /tmp/cert_out.json \
+            --expected cert/expected_cert_summary.json \
+            --axioms /tmp/axioms.txt \
+            --lean lean/C4_FiveEdge_Theorems.lean \
+            --cert-dir cert
+
+      - name: Verify SHA256SUMS
+        run: sha256sum -c SHA256SUMS
