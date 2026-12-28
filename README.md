@@ -45,7 +45,7 @@ In the canonical frame $C_4 = 3\text{-}5\text{-}4\text{-}6\text{-}3$ with pivot 
 | :-: | :---: | :--- | :--- | :-: | :--- |
 | 1 | `G05` | `G05_OrbA` | `(1,3), (2,3)` | 1 | $\sqrt{6}$ obstruction on both branches (0 EC rank; Lean 4 closed) |
 | 2 | `G05` | `G05_OrbB` | `(0,3), (1,3)` | 1 | $s = 1/(w^2-1)$ split + Hilbert-90 + symbolic $\mathbb{Q}_2$ valuation (0 EC rank) |
-| 3 | `G17` | `G17_OrbA` | `(1,3), (1,4)` | 1 | Rank-0 elliptic curve `20a1` ($N=20$, $|E(\mathbb{Q})|=6$) |
+| 3 | `G17` | `G17_OrbA` | `(1,3), (1,4)` | 1 | Rank-0 elliptic curve `20a1` ($N=20$, $\lvert E(\mathbb{Q})\rvert=6$) |
 | 4 | `G17` | `G17_OrbB` | `(0,3), (0,4)` | 2 | $X=-1$ (real) + $\sqrt{2}$ obstruction (0 EC rank; Lean 4 closed) |
 | 5 | `G18` | `G18_OrbA` | `(0,1), (0,2)` | 3 | Vertex collision + `24a4` (#4) + `24a1` (#8) |
 | 6 | `G18` | `G18_OrbB` | `(0,1), (1,2)` | 3 | Vertex collision + twin Pythagorean lifts $\to$ `44a1` ($N=44$, #3) |
